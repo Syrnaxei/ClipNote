@@ -3,6 +3,7 @@ export interface Clipboard {
   name: string;
   uuid: string;
   pinned: boolean;
+  nsfw: boolean;
   created_at: string;
   item_count?: number;
   latest_item_at?: string | null;

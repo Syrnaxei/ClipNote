@@ -327,8 +327,8 @@ function App() {
     }
   }, [activeId, itemsByClipboard, failedItemLoads]);
 
-  const handleAddClipboard = async (name: string) => {
-    await api.createClipboard(name);
+  const handleAddClipboard = async (name: string, nsfw: boolean) => {
+    await api.createClipboard(name, nsfw);
   };
 
   const handleDeleteClipboard = async (id: number) => {
@@ -336,7 +336,10 @@ function App() {
     if (activeId === id) setActiveId(null);
   };
 
-  const handleUpdateClipboard = async (id: number, data: { name: string; uuid: string }) => {
+  const handleUpdateClipboard = async (
+    id: number,
+    data: { name: string; uuid: string; nsfw: boolean },
+  ) => {
     await api.updateClipboard(id, data);
   };
 

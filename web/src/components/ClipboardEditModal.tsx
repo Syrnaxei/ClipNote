@@ -9,13 +9,14 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 interface ClipboardEditModalProps {
   clipboard: Clipboard;
   onCancel: () => void;
-  onSave: (data: { name: string; uuid: string }) => Promise<void>;
+  onSave: (data: { name: string; uuid: string; nsfw: boolean }) => Promise<void>;
 }
 
 function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalProps) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(clipboard.name);
   const [uuid, setUuid] = useState(clipboard.uuid);
+  const [nsfw, setNsfw] = useState(clipboard.nsfw);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -39,6 +40,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
   const startEdit = () => {
     setName(clipboard.name);
     setUuid(clipboard.uuid);
+    setNsfw(clipboard.nsfw);
     setError('');
     setEditing(true);
   };
@@ -65,7 +67,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
     setSaving(true);
     setError('');
     try {
-      await onSave({ name: name.trim(), uuid: uuid.trim() });
+      await onSave({ name: name.trim(), uuid: uuid.trim(), nsfw });
       closeModal(onCancel);
     } catch (err) {
       setError(err instanceof Error ? err.message : '保存失败，请重试');
@@ -135,6 +137,21 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
                 <p className="modal-hint modal-hint-warning">! 修改后旧 UUID 的脚本与快捷指令将失效</p>
               )}
             </div>
+            <div className="nsfw-field">
+              <div className="nsfw-field-text">
+                <span className="modal-label">NSFW</span>
+                <span className="nsfw-field-desc">开启后条目内容在列表中默认模糊显示</span>
+              </div>
+              <button
+                className={`toggle-switch ${nsfw ? 'on' : ''}`}
+                role="switch"
+                aria-checked={nsfw}
+                aria-label="NSFW，模糊显示条目内容"
+                onClick={() => setNsfw((v) => !v)}
+              >
+                <span className="toggle-knob" />
+              </button>
+            </div>
             {error && <div className="modal-error">{error}</div>}
             <div className="modal-actions">
               <button className="modal-cancel" onClick={() => setEditing(false)} disabled={saving}>
@@ -154,6 +171,10 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
             <div className="modal-field">
               <span className="modal-label">创建时间</span>
               <div className="modal-value">{createdAt}</div>
+            </div>
+            <div className="modal-field">
+              <span className="modal-label">NSFW</span>
+              <div className="modal-value">{clipboard.nsfw ? '开启（条目默认模糊显示）' : '关闭'}</div>
             </div>
             <div className="modal-field">
               <span className="modal-label">剪切板 UUID</span>

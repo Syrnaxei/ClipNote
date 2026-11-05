@@ -56,7 +56,7 @@ interface ClipboardListProps {
   onCheckDuplicates: () => void;
   onClearDuplicates: () => void;
   onDeleteClipboard: (id: number) => void;
-  onUpdateClipboard: (id: number, data: { name: string; uuid: string }) => Promise<void>;
+  onUpdateClipboard: (id: number, data: { name: string; uuid: string; nsfw: boolean }) => Promise<void>;
   onTogglePinned: (id: number, pinned: boolean) => Promise<void>;
   followOnAdd: boolean;
   noticeVisible: boolean;
@@ -92,6 +92,8 @@ function ClipboardList({
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [pluginTarget, setPluginTarget] = useState<ClipboardItem | null>(null);
   const [nameCopied, setNameCopied] = useState(false);
+  /* NSFW 眼睛开关：仅当前剪切板会话内有效，切走即恢复默认模糊 */
+  const [nsfwRevealed, setNsfwRevealed] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
   const addItemInputRef = useRef<HTMLTextAreaElement>(null);
   const nameCopyTimerRef = useRef<number>(0);
@@ -191,6 +193,10 @@ function ClipboardList({
     },
     [],
   );
+
+  useEffect(() => {
+    setNsfwRevealed(false);
+  }, [activeBoardId]);
 
   useLayoutEffect(() => {
     if (shown.id === activeBoardId) {
@@ -462,6 +468,25 @@ function ClipboardList({
                 </svg>
               </button>
             </PopConfirm>
+            {clipboard.nsfw && (
+              <button
+                className={`menu-action eye eye-fixed ${nsfwRevealed ? 'active' : ''}`}
+                onClick={() => setNsfwRevealed((v) => !v)}
+                title={nsfwRevealed ? '隐藏内容' : '显示内容'}
+              >
+                {nsfwRevealed ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                )}
+              </button>
+            )}
             <button
               className="menu-action info info-fixed"
               onClick={() => {
@@ -491,7 +516,9 @@ function ClipboardList({
 
       <div className="clipboard-list-body">
         <div
-          className={`clipboard-items ${switching ? 'is-switching' : ''}`}
+          className={`clipboard-items ${switching ? 'is-switching' : ''} ${
+            clipboard?.nsfw && !nsfwRevealed ? 'is-nsfw-blurred' : ''
+          }`}
           ref={itemsRef}
           onScroll={handleItemsScroll}
         >

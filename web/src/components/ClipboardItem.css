@@ -39,7 +39,7 @@
   line-height: 1.6;
   word-break: break-word;
   white-space: pre-wrap;
-  transition: padding-top 0.2s ease;
+  transition: padding-top 0.2s ease, filter 0.2s ease;
 }
 
 .content-text.shifted {

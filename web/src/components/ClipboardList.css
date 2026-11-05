@@ -168,6 +168,26 @@
   opacity: 1;
 }
 
+/* NSFW 眼睛开关：与 info 一样常驻显示 */
+.menu-action.eye-fixed {
+  width: 32px;
+  margin-left: 8px;
+  opacity: 1;
+}
+
+.menu-action.eye.active,
+.menu-action.eye:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* NSFW 剪切板：条目正文默认打码；仅列表内容，编辑态与元信息不受影响 */
+.clipboard-items.is-nsfw-blurred .content-text {
+  filter: blur(10px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .header-actions.open > :nth-child(2) {
   transition-delay: 0.04s, 0.04s, 0.04s, 0s, 0s;
 }

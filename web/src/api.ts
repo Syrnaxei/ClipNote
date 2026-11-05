@@ -52,14 +52,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   listClipboards: () =>
     request<{ clipboards: Clipboard[] }>('/api/clipboards'),
-  createClipboard: (name: string) =>
+  createClipboard: (name: string, nsfw?: boolean) =>
     request<{ clipboard: Clipboard }>('/api/clipboards', {
       method: 'POST',
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, nsfw }),
     }),
   deleteClipboard: (id: number) =>
     request<void>(`/api/clipboards/${id}`, { method: 'DELETE' }),
-  updateClipboard: (id: number, data: { name?: string; uuid?: string }) =>
+  updateClipboard: (id: number, data: { name?: string; uuid?: string; nsfw?: boolean }) =>
     request<{ clipboard: Clipboard }>(`/api/clipboards/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),

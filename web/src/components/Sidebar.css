@@ -199,6 +199,25 @@
   text-overflow: ellipsis;
 }
 
+/* NSFW 剪切板的名称旁徽标 */
+.nsfw-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+
+.clipboard-card.active .nsfw-badge {
+  background-color: rgba(250, 249, 245, 0.2);
+  color: var(--on-accent);
+}
+
 .clipboard-meta {
   display: flex;
   align-items: center;
@@ -232,75 +251,6 @@
   border-color: var(--accent);
   color: var(--accent);
   background-color: var(--accent-soft);
-}
-
-.add-clipboard-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.add-clipboard-input {
-  padding: 10px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-btn);
-  background-color: var(--surface);
-  color: var(--text);
-  font-size: 15px;
-}
-
-.add-clipboard-input:focus {
-  outline: none;
-  border-color: var(--focus);
-}
-
-.add-clipboard-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.confirm-add-clipboard {
-  flex: 1;
-  padding: 9px;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--accent);
-  color: var(--on-accent);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.confirm-add-clipboard:hover {
-  background-color: var(--accent-hover);
-}
-
-.confirm-add-clipboard:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.cancel-add-clipboard {
-  flex: 1;
-  padding: 9px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.cancel-add-clipboard:hover {
-  background-color: var(--surface-2);
-}
-
-.add-clipboard-error {
-  font-size: 12px;
-  color: var(--error);
 }
 
 .sidebar-empty {

@@ -108,6 +108,41 @@ a:focus-visible,
   outline-offset: 1px;
 }
 
+/* 开关（switch）：设置页、插件页、剪切板 Modal 共用的全局控件样式 */
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 24px;
+  background-color: var(--surface-3);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-switch.on {
+  background-color: var(--accent);
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  box-shadow: 0 0 0 1px var(--ring);
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch.on .toggle-knob {
+  transform: translateX(20px);
+  background-color: var(--on-accent);
+  box-shadow: none;
+}
+
 /* 系统开启「减少动态效果」时，全部过渡与关键帧退化为瞬切 */
 @media (prefers-reduced-motion: reduce) {
   *,
