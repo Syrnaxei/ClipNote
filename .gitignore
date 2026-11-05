@@ -6,6 +6,7 @@ node_modules/
 # 本地部署由 build.sh 复制到 docker/app/ 作为上下文）
 dist/
 /docker/app/
+*.tsbuildinfo
 
 # runtime data
 server/data/
