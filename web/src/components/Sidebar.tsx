@@ -80,7 +80,14 @@ function Sidebar({
               <div className="clipboard-info">
                 <span className="clipboard-name">
                   {clipboard.name}
-                  {clipboard.nsfw && <span className="nsfw-badge">NSFW</span>}
+                  {clipboard.nsfw && (
+                    <span className="nsfw-badge">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </span>
+                  )}
                 </span>
                 <div className="clipboard-meta">
                   <span className="clipboard-time">
@@ -104,11 +111,13 @@ function Sidebar({
 
         <div className="add-clipboard-section">
           <button className="add-button" onClick={() => setCreateOpen(true)}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            新建剪切板
+            <span className="add-button-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="add-button-plus">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              新建剪切板
+            </span>
           </button>
         </div>
       </div>

@@ -30,7 +30,7 @@ ClipNote 插件机制的总称，由多个插件子模块组成。每个子模�
 
 ## NSFW 剪切板（NSFW Clipboard）
 
-带有 `nsfw` 布尔标记（默认 false）的剪切板。其条目正文在列表中默认以 CSS 模糊显示；仅列表内容模糊，编辑 Modal 视为主动查看、不打码。在 Sidebar 中以名称旁徽标标识。
+带有 `nsfw` 布尔标记（默认 false）的剪切板。其条目正文在列表中默认以 CSS 模糊显示；仅列表内容模糊，编辑 Modal 视为主动查看、不打码。在 Sidebar 中以名称旁的淡灰眼睛图标标识。
 
 ## 眼睛开关（Reveal Toggle）
 

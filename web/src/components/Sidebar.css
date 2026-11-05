@@ -199,23 +199,16 @@
   text-overflow: ellipsis;
 }
 
-/* NSFW 剪切板的名称旁徽标 */
+/* NSFW 剪切板名称旁的淡灰眼睛图标 */
 .nsfw-badge {
-  display: inline-block;
+  display: inline-flex;
   margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background-color: var(--accent-soft);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  vertical-align: 1px;
+  color: var(--text-3);
+  vertical-align: -1px;
 }
 
 .clipboard-card.active .nsfw-badge {
-  background-color: rgba(250, 249, 245, 0.2);
-  color: var(--on-accent);
+  color: rgba(250, 249, 245, 0.7);
 }
 
 .clipboard-meta {
@@ -244,7 +237,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+}
+
+/* 加号绝对定位，不参与文字居中排版 */
+.add-button-label {
+  position: relative;
+}
+
+.add-button-plus {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .add-button:hover {
