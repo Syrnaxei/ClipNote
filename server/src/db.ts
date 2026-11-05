@@ -28,6 +28,7 @@ db.exec(`
     name        TEXT    NOT NULL,
     uuid        TEXT    NOT NULL UNIQUE,
     pinned      INTEGER NOT NULL DEFAULT 0,
+    nsfw        INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   );
 
@@ -60,6 +61,10 @@ if (!clipboardColumns.includes('uuid')) {
 
 if (!clipboardColumns.includes('pinned')) {
   db.exec('ALTER TABLE clipboards ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
+}
+
+if (!clipboardColumns.includes('nsfw')) {
+  db.exec('ALTER TABLE clipboards ADD COLUMN nsfw INTEGER NOT NULL DEFAULT 0');
 }
 
 const itemColumns = (

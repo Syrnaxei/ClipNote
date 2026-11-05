@@ -3,7 +3,7 @@ import { Router } from 'express';
 import db from '../db.js';
 import { ApiError } from '../auth.js';
 import {
-  clipboardNameSchema,
+  clipboardCreateSchema,
   clipboardUpdateSchema,
   idParamSchema,
   uuidParamSchema,
@@ -16,13 +16,13 @@ const router = Router();
 router.use(itemsRouter);
 
 function toClipboard(row: any) {
-  return { ...row, pinned: !!row.pinned };
+  return { ...row, pinned: !!row.pinned, nsfw: !!row.nsfw };
 }
 
 router.get('/', (_req, res) => {
   const rows = db
     .prepare(
-      `SELECT c.id, c.name, c.uuid, c.pinned, c.created_at,
+      `SELECT c.id, c.name, c.uuid, c.pinned, c.nsfw, c.created_at,
               COUNT(i.id) AS item_count,
               MAX(i.created_at) AS latest_item_at
        FROM clipboards c
@@ -37,7 +37,7 @@ router.get('/', (_req, res) => {
 router.get('/by-uuid/:uuid', (req, res) => {
   const { uuid } = uuidParamSchema.parse(req.params);
   const row = db
-    .prepare('SELECT id, name, uuid, pinned, created_at FROM clipboards WHERE uuid = ?')
+    .prepare('SELECT id, name, uuid, pinned, nsfw, created_at FROM clipboards WHERE uuid = ?')
     .get(uuid);
   if (!row) {
     throw new ApiError(404, 'NOT_FOUND', 'Clipboard not found');
@@ -46,12 +46,12 @@ router.get('/by-uuid/:uuid', (req, res) => {
 });
 
 router.post('/', (req, res) => {
-  const { name } = clipboardNameSchema.parse(req.body);
+  const { name, nsfw } = clipboardCreateSchema.parse(req.body);
   const result = db
-    .prepare('INSERT INTO clipboards (name, uuid) VALUES (?, ?)')
-    .run(name, randomUUID());
+    .prepare('INSERT INTO clipboards (name, uuid, nsfw) VALUES (?, ?, ?)')
+    .run(name, randomUUID(), nsfw ? 1 : 0);
   const clipboard = db
-    .prepare('SELECT id, name, uuid, pinned, created_at FROM clipboards WHERE id = ?')
+    .prepare('SELECT id, name, uuid, pinned, nsfw, created_at FROM clipboards WHERE id = ?')
     .get(result.lastInsertRowid);
   res.status(201).json({ clipboard: toClipboard(clipboard) });
   broadcast('clipboard.created', toClipboard(clipboard));
@@ -80,6 +80,10 @@ router.patch('/:id', (req, res) => {
     sets.push('pinned = ?');
     values.push(data.pinned ? 1 : 0);
   }
+  if (data.nsfw !== undefined) {
+    sets.push('nsfw = ?');
+    values.push(data.nsfw ? 1 : 0);
+  }
 
   try {
     db.prepare(`UPDATE clipboards SET ${sets.join(', ')} WHERE id = ?`).run(...values, id);
@@ -91,7 +95,7 @@ router.patch('/:id', (req, res) => {
   }
 
   const clipboard = db
-    .prepare('SELECT id, name, uuid, pinned, created_at FROM clipboards WHERE id = ?')
+    .prepare('SELECT id, name, uuid, pinned, nsfw, created_at FROM clipboards WHERE id = ?')
     .get(id);
   res.json({ clipboard: toClipboard(clipboard) });
   broadcast('clipboard.updated', toClipboard(clipboard));
