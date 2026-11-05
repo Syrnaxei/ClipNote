@@ -86,6 +86,7 @@ CREATE TABLE clipboards (
   name        TEXT    NOT NULL,
   uuid        TEXT    NOT NULL UNIQUE,   -- 剪切板对外标识，供外部脚本/快捷指令经 API 引用
   pinned      INTEGER NOT NULL DEFAULT 0, -- 手动置顶标记：1 置顶，0 普通
+  nsfw        INTEGER NOT NULL DEFAULT 0, -- NSFW 标记：1 时前端条目内容默认模糊显示
   created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
@@ -119,6 +120,7 @@ CREATE INDEX idx_items_hash ON clipboard_items(clipboard_id, content_hash);
 
 - **剪切板 UUID**：创建时由服务端生成（UUIDv4），全局唯一且可通过 Web 端"编辑剪切板"弹窗修改。外部脚本/快捷指令可先经 `GET /api/clipboards/by-uuid/:uuid` 解析出数字 `id` 再调用条目接口，避免 UI 与 API 之间数字 id 不一致的问题。
 - **置顶**：`pinned` 由用户在 Web 端手动切换（非自动置顶）；剪切板列表按 `pinned DESC, created_at ASC` 排序，置顶的剪切板固定显示在侧边栏顶部。
+- **NSFW 标记**：`nsfw` 由用户在 Web 端（新建剪切板 Modal 或"剪切板信息"弹窗）切换，默认 0。开启后前端把该剪切板的条目正文默认模糊显示，侧边栏名称旁显示 NSFW 徽标；header 区域提供常驻眼睛开关临时切换模糊/显示（状态不持久化，切换剪切板后恢复默认模糊）。模糊仅作用于列表正文，编辑态不遮挡；该标记不影响 API 层行为。
 - **文本存储**：`content` 用 SQLite `TEXT` 类型，UTF-8 编码，对内容长度不做应用层假设（SQLite 单值上限 1GB，远超需求）。
 - **内容哈希**：条目写入与编辑时均计算 SHA-256 并存储，供"检查重复"端点高效比对（同哈希即视为内容完全相同）；不做任何自动去重/置顶行为。
 - **重复检查**：`GET /api/clipboards/:id/duplicates` 按 `content_hash` 分组，返回条目数 > 1 的组，供前端"检查重复"按钮调用。
@@ -143,11 +145,11 @@ CREATE INDEX idx_items_hash ON clipboard_items(clipboard_id, content_hash);
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/api/clipboards` | 列出所有剪切板（含 `uuid`、`pinned`、条目数与最新条目时间，按置顶优先排序，供侧边栏展示） |
-| POST | `/api/clipboards` | 新建剪切板，body: `{ "name": "string" }`；服务端自动生成 `uuid` |
+| GET | `/api/clipboards` | 列出所有剪切板（含 `uuid`、`pinned`、`nsfw`、条目数与最新条目时间，按置顶优先排序，供侧边栏展示） |
+| POST | `/api/clipboards` | 新建剪切板，body: `{ "name": "string", "nsfw"?: boolean }`；服务端自动生成 `uuid`，`nsfw` 缺省为 `false` |
 | GET | `/api/clipboards/by-uuid/:uuid` | 按 UUID 查询单个剪切板（供外部脚本解析数字 `id` 用） |
 | DELETE | `/api/clipboards/:id` | 删除剪切板及其全部条目（级联） |
-| PATCH | `/api/clipboards/:id` | 更新剪切板，body 至少包含一项：`{ "name"?: "string", "uuid"?: "string(uuid)", "pinned"?: boolean }`；`uuid` 冲突返回 409 |
+| PATCH | `/api/clipboards/:id` | 更新剪切板，body 至少包含一项：`{ "name"?: "string", "uuid"?: "string(uuid)", "pinned"?: boolean, "nsfw"?: boolean }`；`uuid` 冲突返回 409 |
 
 **条目**
 
@@ -192,7 +194,7 @@ CREATE INDEX idx_items_hash ON clipboard_items(clipboard_id, content_hash);
 
 | type | 触发时机 | payload |
 |------|----------|---------|
-| `clipboard.created` / `clipboard.updated` / `clipboard.deleted` | 剪切板新建 / 更新（重命名、改 UUID、置顶切换）/ 删除 | 剪切板对象 / `{ id }` |
+| `clipboard.created` / `clipboard.updated` / `clipboard.deleted` | 剪切板新建 / 更新（重命名、改 UUID、置顶与 NSFW 切换）/ 删除 | 剪切板对象 / `{ id }` |
 | `item.created` | 条目新增 | 完整条目对象 |
 | `item.updated` | 条目内容被编辑 | 完整条目对象（含新内容与哈希） |
 | `item.deleted` | 条目删除 | `{ id, clipboardId }` |
