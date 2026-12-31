@@ -568,6 +568,7 @@ function App() {
               connected={connected}
               deviceName={deviceName}
               sidebarOpen={sidebarOpen}
+              onCreate={() => setCreateOpen(true)}
               onToggleSidebar={() => setSidebarOpen(v => !v)}
               onToggleSettings={() => setView('settings')}
               onTogglePlugins={() => setView('plugins')}

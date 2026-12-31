@@ -5,6 +5,7 @@ interface HeaderProps {
   deviceName: string;
   connected: boolean;
   sidebarOpen: boolean;
+  onCreate: () => void;
   onToggleSidebar: () => void;
   onToggleSettings: () => void;
   onTogglePlugins: () => void;
@@ -14,6 +15,7 @@ function Header({
   deviceName,
   connected,
   sidebarOpen,
+  onCreate,
   onToggleSidebar,
   onToggleSettings,
   onTogglePlugins,
@@ -37,9 +39,11 @@ function Header({
         <span className={`sync-state ${connected ? 'online' : ''}`} role="status">
           {connected ? '同步在线' : '连接中'}
         </span>
-        <span className="header-device">{deviceName}</span>
+        {deviceName && <span className="header-device">{deviceName}</span>}
       </div>
+      <button className="header-icon-button quick-create" onClick={onCreate} aria-label="新建剪切板">＋</button>
       <div className="header-right">
+        <button className="header-icon-button board-drawer" onClick={onToggleSidebar}>剪切板</button>
         <button
           className="header-icon-button"
           onClick={onTogglePlugins}

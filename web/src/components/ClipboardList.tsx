@@ -91,7 +91,12 @@ function ClipboardList({
   noticeVisible,
 }: ClipboardListProps) {
   const [expanded, setExpanded] = useState(false);
-  const [newContent, setNewContent] = useState('');
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const newContent = clipboard ? drafts[clipboard.id] ?? '' : '';
+  const setNewContent = (text: string) => {
+    if (!clipboard) return;
+    setDrafts(prev => ({ ...prev, [clipboard.id]: text }));
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [pluginTarget, setPluginTarget] = useState<ClipboardItem | null>(null);
@@ -366,7 +371,13 @@ function ClipboardList({
       selfAddRef.current = false;
       return;
     }
-    setNewContent('');
+    // 请求期间可能切换剪切板，或在同一块板上继续输入。
+    setDrafts(prev => {
+      if (prev[clipboard.id] !== newContent) return prev;
+      const next = { ...prev };
+      delete next[clipboard.id];
+      return next;
+    });
     setExpanded(false);
   };
 
@@ -392,12 +403,6 @@ function ClipboardList({
 
   return (
     <div className="clipboard-list-container">
-      <div className="workspace-index eyebrow">
-        // CLIPBOARD
-        {shown.name !== null && !shown.loading && !shown.loadError && (
-          <span>{shown.items.length} 条</span>
-        )}
-      </div>
       <div className="clipboard-list-header">
         <div className="header-title-group">
           <div className="header-title-slot">
@@ -426,6 +431,9 @@ function ClipboardList({
                 </svg>
               )}
             </button>
+          )}
+          {shown.name !== null && !shown.loading && !shown.loadError && (
+            <span className="workspace-index">{shown.items.length} 条</span>
           )}
         </div>
         {clipboard !== null && (
@@ -466,6 +474,7 @@ function ClipboardList({
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
+              <span>检查重复</span>
             </button>
             <PopConfirm
               title={`确定删除剪切板「${clipboard.name}」吗？其中的所有条目都会被删除。`}
@@ -631,7 +640,6 @@ function ClipboardList({
               }
             }}
           />
-          {!newContent && <span className="input-hint">Enter 添加　 Shift + Enter 换行</span>}
           <button
             className={`add-item-expand ${expanded ? 'expanded' : ''}`}
             onClick={() => setExpanded((v) => !v)}
@@ -642,6 +650,7 @@ function ClipboardList({
             </svg>
           </button>
         </div>
+        <span className="input-hint">Enter 添加　 ·　 Shift + Enter 换行</span>
         <button
           className="add-item-button"
           onClick={submitNewItem}

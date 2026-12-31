@@ -1,13 +1,22 @@
 .clipboard-item-content {
   position: relative;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 12px 18px 46px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.item-slot .clipboard-item-content::before {
+  content: counter(entry, decimal-leading-zero);
+  position: absolute;
+  top: 20px;
+  left: 10px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .clipboard-item-content:hover {
+  background: var(--surface);
   border-color: var(--border-strong);
   box-shadow: inset 3px 0 var(--accent);
 }
@@ -85,21 +94,45 @@
 
 .action-buttons {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 16px;
+  right: 8px;
   display: flex;
   gap: 2px;
   padding: 2px;
-  background-color: var(--surface);
   border-radius: 999px;
-  box-shadow: var(--whisper);
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  align-items: center;
 }
 
-.clipboard-item-content:focus-within .action-buttons,
-.clipboard-item-content:hover .action-buttons {
-  opacity: 1;
+.clipboard-item-content:has(.copy) .item-body { padding-right: 48px; }
+
+.clipboard-item-content:is(:hover, :focus-within, :has(.popconfirm-popover)) .action-buttons {
+  background: var(--surface);
+  box-shadow: var(--whisper);
+}
+
+.clipboard-item-content:not(:hover, :focus-within, :has(.popconfirm-popover)) .action-buttons {
+  pointer-events: none;
+}
+
+.clipboard-item-content:not(:hover, :focus-within, :has(.popconfirm-popover)) .action-buttons > :not(.copy) {
+  opacity: 0;
+}
+
+.clipboard-item-content:not(:hover, :focus-within, :has(.popconfirm-popover)) .copy {
+  pointer-events: auto;
+}
+
+.action-button.shift { order: -1; }
+
+/* 自定义顺序时，避免指针移入复制位置后命中其他操作。 */
+html:not(.mobile) .clipboard-item-content:not(:hover, :focus-within) .copy:has(~ :not(.shift)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.action-button.copy {
+  background: var(--surface);
+  border-color: var(--border);
 }
 
 .action-button {
@@ -166,9 +199,10 @@
   color: var(--accent-ink);
 }
 
-html.mobile .clipboard-item-content {
-  padding-right: 64px;
-}
+html.mobile .clipboard-item-content { padding-inline: 0 8px; }
+html.mobile .item-slot .clipboard-item-content::before { display: none; }
+html.mobile .item-meta::before { content: counter(entry, decimal-leading-zero); font-weight: 700; }
+html.mobile .clipboard-item-content:has(.copy) .item-body { padding-right: 56px; }
 
 html.mobile .clipboard-item-content .action-buttons {
   opacity: 1;
@@ -286,6 +320,8 @@ html.mobile .content-text {
 }
 
 @container (max-width: 320px) {
+  .item-slot .clipboard-item-content::before { display: none; }
+  .clipboard-item-content { padding-left: 8px; }
   .item-meta, .edit-actions {
     flex-wrap: wrap;
     row-gap: 4px;

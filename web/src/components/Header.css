@@ -69,3 +69,48 @@
   .header-device { display: none; }
   .header-left { font-size: 12px; }
 }
+
+.quick-create, .board-drawer { display: none; }
+
+html.mobile .header {
+  padding: 12px 16px;
+  background: radial-gradient(#242b3914 .8px, transparent .9px) 0 0 / 6px 6px,
+    linear-gradient(135deg, var(--paper-top), var(--paper-base)), url('../terrain.svg') center / cover;
+}
+
+html.mobile .header .brand {
+  display: inline-flex;
+  font-size: 18px;
+}
+
+html.mobile .header-right {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  padding: 6px 16px max(env(safe-area-inset-bottom), 8px);
+  background: var(--sheet);
+  border-top: 1px solid var(--border);
+}
+
+html.mobile .workbench { padding-bottom: calc(51px + max(env(safe-area-inset-bottom), 8px)); }
+html.mobile .header-icon-button {
+  display: flex;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+}
+
+html.mobile .header-right button { flex: 1; }
+html.mobile .header-right span { display: inline; }
+html.mobile .board-drawer { background: var(--accent); color: var(--on-accent); }
+html.mobile .quick-create { font-size: 22px; }
+html.mobile .header-device { display: none; }
+
+@media (max-width: 359px) {
+  html.mobile .header .brand { display: none; }
+}
+
+@media (max-height: 520px) {
+  html.mobile .workbench:has(textarea:focus) .header-right { display: none; }
+  html.mobile .workbench:has(textarea:focus) { padding-bottom: 0; }
+}
