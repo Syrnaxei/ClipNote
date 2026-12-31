@@ -1,0 +1,64 @@
+/* 纸带随记分屏预览，沿用主稿画布尺寸和字体。 */
+main iframe { border: 0; width: 100%; height: 100%; }
+nav .group { font-weight: 700; margin-right: 12px; }
+nav a { border-radius: 3px; }
+main .gate { width: 54%; padding: 44px 58px; }
+.gate .display { height: 500px; margin: auto 0; }
+.gate .display strong { font-size: 194px; letter-spacing: -.065em; }
+.gate .machine { width: 540px; top: 64px; transform: rotate(-4deg); }
+.gate .index { letter-spacing: .08em; font-weight: 600; gap: 16px; }
+.gate .index::after { content: ''; flex: 1; height: 1px; background: #a3a7ab; }
+.connect { flex: 1; padding: 56px 82px; justify-content: center; }
+.connect h1 { font-size: 42px; margin: 14px 0; }
+.connect label { display: block; margin: 50px 0 10px; font-weight: 600; }
+.connect .key { border: 1px solid #afb4b7; background: white; padding: 0 16px; height: 56px; letter-spacing: 4px; }
+.connect .key button { border: none; margin-left: auto; }
+.connect .action { margin: 28px 0 16px; height: 54px; transition: background .18s; }
+.connect .action:hover, .sheet-actions .action:hover { background: #fff200; }
+.connect .action svg { transition: transform .2s cubic-bezier(.22,1,.36,1); }
+.connect .action:hover svg { transform: translateX(8px); }
+.meta { font-size: 12px; font-stretch: 125%; font-weight: 650; color: #59616a; letter-spacing: .13em; }
+.motion .route { cursor: pointer; }
+.motion .route:hover { border-color: #202328; }
+.motion .veil { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: #161c244a; backdrop-filter: blur(4px); animation: shade .16s ease-out; }
+.motion .panel { width: 560px; background: #fcfcfa; border-radius: 4px; box-shadow: 0 15px 60px #12151730; animation: panel .24s var(--stop); }
+.motion .panel header { padding: 26px 32px; border-bottom: 1px solid #c9cfd2; }
+.motion .panel h2 { font-size: 27px; margin-top: 5px; }
+.motion .panel .close { border-radius: 50%; transition: transform .22s var(--stop); }
+.motion .panel .close:hover { transform: rotate(90deg); }
+.motion .inside { padding: 26px 32px 10px; }
+.motion .inside label { font-weight: 600; display: block; margin-bottom: 20px; }
+.motion .inside input, .motion .inside textarea { font-weight: 450; margin-top: 8px; display: block; width: 100%; border: 1px solid #babfc3; padding: 12px; background: #fff; }
+.motion .inside textarea { height: 180px; line-height: 1.8; }
+.motion .inside input:focus, .motion .inside textarea:focus { border-color: #202328; box-shadow: inset 3px 0 var(--yellow); }
+.motion .inside .uuid { font: 14px/1.6 monospace; }
+.motion .inside .warning { color: #925300; display: block; margin-top: 6px; }
+.motion .inside .switch { width: 44px; border: 0; padding: 3px; border-radius: 30px; background: #cfd3d5; }
+.switch::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .2s var(--snap); }
+.motion .switch[aria-checked=true] { background: var(--yellow); }
+.switch[aria-checked=true]::before { transform: translateX(20px); background: #1b1e20; }
+.sheet-actions { padding: 22px 32px 30px; justify-content: flex-end; gap: 16px; }
+.motion .sheet-actions button { height: 46px; padding: 0 26px; font-weight: 600; }
+.motion .sheet-actions .action { min-width: 148px; }
+.motion .sheet-actions .action:disabled { opacity: .5; cursor: default; }
+.motion .panel.compare { width: 860px; }
+.motion .compare .inside { padding-top: 24px; }
+.diff { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #d0d4d6; }
+.diff section { min-width: 0; padding: 24px; background: white; }
+.diff section + section { color: white; background: #202328; }
+.diff section + section .meta { color: var(--yellow); }
+.diff p { margin-top: 18px; font: 16px/1.85 'PingFang SC',sans-serif; min-height: 145px; max-height: 240px; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.motion .inside .choice { width: 100%; background: #fff; height: 54px; border: 1px solid #d3d6d8; margin-bottom: 6px; padding: 0 16px; }
+.motion .choice[aria-pressed=true] { background: #fff7a0; border-color: #aa9700; }
+.motion .preview-text { max-height: 125px; overflow: auto; white-space: pre-wrap; margin-bottom: 22px; background: #eceeec; padding: 14px; overflow-wrap: anywhere; }
+.motion .revert { position: absolute; z-index: 2; bottom: 180px; left: 52%; background: #202328; color: white; padding: 12px 22px; }
+.motion .revert button { color: var(--yellow); border: none; }
+@keyframes shade { from { background: transparent; } }
+@keyframes panel { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.motion .board-name, .motion .heading h1, .motion .choice b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.motion .board small, .motion .heading small, .motion .choice small { flex: none; }

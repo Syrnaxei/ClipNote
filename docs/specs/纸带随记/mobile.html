@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>剪记 · 触屏操作</title>
+<style>
+@font-face{font-family:Saira;src:url('../../../web/public/fonts/Saira-var.woff2');font-stretch:100% 125%;font-weight:400 800}
+*{box-sizing:border-box}
+body{margin:0;width:1280px;height:800px;background:#d9dcde;display:flex;align-items:center;justify-content:space-evenly;font:15px/1.55 Saira,'PingFang SC',sans-serif;color:#181c21;font-variant-numeric:tabular-nums;--y:#ffea00;--line:#d6d9db;--ease:cubic-bezier(.22,1,.36,1)}
+section{width:390px;height:778px;overflow:hidden;position:relative;background:#fbfbf8;border-radius:15px;box-shadow:0 3px 14px #20262d11;display:flex;flex-direction:column}
+.paper{background:radial-gradient(#29333e1c .7px,transparent .85px) 0 0/6px 6px,linear-gradient(140deg,#f5f6f2f2,#dde2e6c7),url('../../../web/src/terrain.svg') center/cover,#f7f7f5}
+header{position:relative;padding:16px 20px 25px}
+header:after{content:'';position:absolute;inset:auto 0 -6px;height:12px;background:radial-gradient(circle,#fbfbf8 4px,transparent 4.5px) 0 0/22px 12px}
+.head,.row,.foot,.context,button,.item,.choice,.meta{display:flex;gap:10px;align-items:center}
+.head{margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-stretch:125%;font-weight:800;letter-spacing:-.6px}
+.logo i{background:var(--y);width:28px;height:28px;display:grid;place-items:center}
+.logo svg{stroke-width:2.6}
+h1,h2,p{margin:0}h1{font-size:27px;line-height:1.3;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+h2{font-size:22px;display:flex;align-items:center;gap:10px}
+h2:before{content:'';display:block;width:23px;height:12px;transform:skewX(-18deg);background:repeating-linear-gradient(90deg,#1d2023 0 3px,var(--y) 3px 6px)}
+small,.meta{color:#59616a;font-size:13px}
+.end{margin-left:auto}
+svg{width:19px;height:19px;flex:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--line);background:white;font-weight:600;transition:background .15s,transform .14s}
+button:hover{background:#f0f1ec}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default}
+button.icon{width:44px;flex:none;padding:0}
+.round{border-radius:50%}
+.primary{background:var(--y);border:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);font-weight:700}
+.primary:hover{background:#fff200}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #7c6200;outline-offset:-2px}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid #bfc5ca;border-radius:2px;background:white;resize:none;font-size:16px;line-height:1.62;display:block}
+.feed{flex:1;overflow:auto;padding:12px 18px;display:flex;flex-direction:column;justify-content:safe flex-end}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item p{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{margin-top:5px;gap:9px}
+.meta b{font-size:11px;font-weight:700}
+.foot{padding:12px 18px 18px}
+.foot .primary{flex:1;min-height:48px}
+.edit{border:1px solid #adb3ba;background:white;padding:14px;margin:12px 0 0;box-shadow:inset 3px 0 var(--y)}
+.edit textarea{height:144px;border:none;padding:12px 3px;margin-bottom:10px;background:#fafaf8}
+.edit .context{margin-bottom:10px;font-weight:650}
+.edit .context small{font-weight:400}
+.edit .primary{flex:1}
+.over{position:absolute;inset:0;background:#191f2530;display:flex;align-items:flex-end;animation:fade .2s var(--ease)}
+.sheet{width:100%;max-height:96%;overflow:auto;padding:0 21px 24px;background:#fff;border-top:3px solid var(--y);box-shadow:0 -8px 26px #10151b10;animation:rise .3s var(--ease)}
+.sheet:before{content:'';display:block;width:36px;height:4px;border-radius:3px;background:#d6d8db;margin:12px auto}
+.sheet .foot{padding:22px 0 0}
+.sheet .foot button{height:48px}
+.preview{white-space:pre-wrap;font-size:15px;padding:12px 14px;background:#f0f1ee;border-left:3px solid #272a2d;overflow-wrap:anywhere;margin:14px 0 22px}
+.choice{width:100%;border:none;border-bottom:1px solid var(--line);padding:0 12px;min-height:55px;justify-content:flex-start;overflow-wrap:anywhere;text-align:left}
+.choice small{white-space:nowrap;font-weight:500}
+.choice[aria-pressed=true]{background:var(--y);border-color:transparent}
+.choice[aria-pressed=true] small{color:#242629}
+.choice .radio{width:19px;height:19px;border:1px solid #8b9299;border-radius:50%;flex:none}
+.choice[aria-pressed=true] .radio{border:5px solid #161a1e}
+.toggle{border:none;background:transparent;padding:0;width:48px;flex:none}
+.toggle:before{content:'';width:44px;height:24px;border-radius:30px;background:#ced1d5;transition:background .2s}
+.toggle:after{content:'';position:absolute;border-radius:50%;width:18px;height:18px;background:white;transform:translateX(-10px);transition:transform .2s cubic-bezier(.35,0,.25,1)}
+.toggle[aria-checked=true]:before{background:var(--y)}
+.toggle[aria-checked=true]:after{transform:translateX(10px);background:#171a1d}
+.privacy{padding:18px 0;border-bottom:1px solid var(--line)}
+.privacy small{display:block;margin-top:3px}
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#171a1d;color:white;padding:9px 16px;border-left:4px solid var(--y);white-space:nowrap;animation:fade .22s var(--ease)}
+[hidden]{display:none}
+@keyframes rise{from{transform:translateY(35%);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<section></section><section></section><section></section>
+<script>
+const paths={
+  copy:'M9 9H21V21H9ZM15 6V3H3V15H6',
+  close:'M5 5L19 19M19 5L5 19',
+  info:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V8',
+  edit:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',
+  move:'M3 12H20M14 6L20 12L14 18',
+  menu:'M3 6H21M3 12H21M3 18H21',
+  check:'M4 12L10 18L21 6',
+  add:'M5 12H19M12 5V19',
+  hide:'M3 3L21 21M3 10L1 12Q8 21 16 18M8 6Q16 3 23 12L20 15'
+};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const tool=(k,title,action=k)=>`<button class="icon" data-action="${action}" aria-label="${title}" title="${title}">${icon(k)}</button>`;
+const submit=(label,action)=>`<div class="foot"><button data-action="cancel">取消</button><button class="primary" data-action="${action}">${label}</button></div>`;
+const sheet=(title,body)=>`<div class="over"><div class="sheet" role="dialog" aria-label="${title}"><div class="row"><h2>${title}</h2><span class="end">${tool('close','关闭','cancel')}</span></div>${body}</div></div>`;
+const labels=['常用链接','临时中转','读书笔记','私人备忘'];
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+document.querySelectorAll('section').forEach((screen,index)=>{
+  let mode=['create','edit','move'][index],name='项目摘录',privateBoard=false,target=1;
+  let text='修改清单\n1. 对齐导出文件的命名规则\n2. 补充离线时的提示文案';
+  const query=s=>screen.querySelector(s);
+  const row=(i,msg,stamp,device)=>`<div class="item"><div><p>${escape(msg)}</p><div class="meta"><b>0${i}</b>${stamp}　/　${device}</div></div><button class="icon round end" data-action="copy" aria-label="预览复制">${icon('copy')}</button></div>`;
+  const privacy=on=>`<div class="row privacy"><div><b>模糊显示内容</b><small>开启后，列表中的正文默认模糊</small></div><button class="toggle end" role="switch" aria-label="模糊显示内容" aria-checked="${on}" data-action="toggle"></button></div>`;
+  function render(){
+    const edit=`<div class="edit"><div class="context">${icon('edit')}编辑条目<small class="end">14:32　/　工作电脑</small></div><textarea aria-label="条目内容">${escape(text)}</textarea><div class="row"><small class="end" id="count">${text.length} 字符</small><button data-action="cancel">取消</button><button class="primary" data-action="save">保存</button></div></div>`;
+    let overlay='';
+    if(mode==='create'||mode==='info'){
+      const info=mode==='info';
+      overlay=sheet(info?'剪切板信息':'新建剪切板',`<label>剪切板名称</label><input aria-label="剪切板名称" maxlength="255" value="${info?escape(name):'设计灵感'}">${privacy(info&&privateBoard)}
+        ${info?'<label>创建时间</label><small>2026/12/18　09:24</small><label>剪切板 UUID</label><div class="row"><small style="font-family:monospace;overflow-wrap:anywhere">17f6d730-e60b-4f84-bbab-42f575018b20</small>'+tool('copy','预览复制')+'</div>':''}
+        ${submit(info?'保存更改':'创建剪切板','confirm')}`);
+    }
+    if(mode==='move')overlay=sheet('转移条目',`<div class="preview">${escape(text.slice(0,60))}</div>
+      <label>目标剪切板</label>${labels.map((label,i)=>`<button data-action="choose" data-index="${i}" class="choice" aria-pressed="${target===i}"><span class="radio"></span>${label}${i===3?icon('hide'):''}<small class="end">${['12:15','昨天','12/29','12/27'][i]}　·　${[16,2,8,4][i]} 条</small></button>`).join('')}${submit('确认转移','transfer')}`);
+    screen.innerHTML=`<header class="paper"><div class="head"><div class="logo"><i>${icon('copy')}</i>ClipNote</div><span class="end"></span>${tool('add','新建剪切板','create')}${tool('info','剪切板信息')}</div><div class="row"><h1>${escape(name)}</h1><small style="flex:none">${text?4:3} 条</small>${privateBoard?tool('hide','切换模糊','reveal'):''}</div></header>
+      <div class="feed">${row(1,'https://example.org/design/review','09:24','工作电脑')}${row(2,'周四上午 10 点在二楼会议室评审，记得带上平板和转接线。','10:05','手机')}${row(3,'先测两种场景。窄窗口看长文本，手机上连续复制多条。','14:08','平板')}
+      ${mode==='edit'?edit:text?row(4,text,'14:32','工作电脑'):''}</div>
+      <div class="foot" ${mode==='edit'?'hidden':''}><button data-action="edit">${icon('edit')}编辑条目</button><button class="primary" data-action="move">${icon('move')}转移条目</button></div>${overlay}`;
+    if(privateBoard)screen.querySelectorAll('.item p').forEach(e=>e.style.filter='blur(7px)');
+    if(overlay)screen.querySelectorAll('header,.feed,.foot:not(.sheet .foot)').forEach(el=>el.inert=true);
+  }
+  function toast(message){
+    query('.toast')?.remove();
+    const el=document.createElement('div');
+    el.className='toast';
+    el.textContent=message;
+    screen.append(el);
+    setTimeout(()=>el.remove(),1500);
+  }
+  screen.oninput=e=>{
+    if(e.target.tagName==='TEXTAREA'){
+      query('#count').textContent=e.target.value.length+' 字符';
+      query('[data-action=save]').disabled=!e.target.value.trim();
+    }else if(e.target.tagName==='INPUT')query('[data-action=confirm]').disabled=!e.target.value.trim();
+  };
+  screen.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const a=b.dataset.action;
+    if(a==='toggle'){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');return;}
+    if(a==='choose'){
+      target=Number(b.dataset.index);
+      screen.querySelectorAll('.choice').forEach(el=>el.setAttribute('aria-pressed',el===b));
+      return;
+    }
+    if(a==='copy'){b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),950);return;}
+    if(a==='reveal'){screen.querySelectorAll('.item p').forEach(el=>el.style.filter=el.style.filter?'':'blur(7px)');return;}
+    let message='';
+    if(a==='save'){text=query('textarea').value.trim();message='已保存示例条目';}
+    if(a==='confirm'){
+      if(mode==='info'){
+        name=query('input').value.trim();
+        privateBoard=query('.toggle').getAttribute('aria-checked')==='true';
+        message='示例信息已更新';
+      }else message='模拟创建「'+query('input').value.trim().slice(0,14)+'」';
+    }
+    if(a==='transfer')message='模拟转移至「'+labels[target]+'」';
+    mode=['edit','move','info','create'].includes(a)?a:'';
+    render();
+    if(message)toast(message);
+  };
+  render();
+});
+</script>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>剪记 · 设置</title>
+<style>
+  @font-face { font-family:Saira; src:url('../../../web/public/fonts/Saira-var.woff2'); font-weight:400 800; font-stretch:100% 125%; }
+  * { box-sizing:border-box; }
+  body { --paper:#fbfbf8; --ink:#171a1e; --soft:#5c6268; --line:#ccd0d2; --card:white; --signal:#ffea00; --veil:#f4f5f6ca; --row:#eff0eb; width:1280px; height:800px; display:flex; background:var(--paper); color:var(--ink); margin:0; font:15px/1.5 Saira,'PingFang SC',sans-serif; font-variant-numeric:tabular-nums; }
+  body.dark { --paper:#1b1e21; --ink:#fafafa; --soft:#b8bec3; --line:#474b4e; --card:#26292c; --row:#303437; --veil:#23272bf0; }
+  h1,h2,h3,p { margin:0; }
+  small { font-size:13px; color:var(--soft); }
+  button, a, input { font:inherit; padding:0; color:inherit; border:none; background:none; text-decoration:none; }
+  button,a { cursor:pointer; }
+  .row, button, a, .brand, .symbol, .sample, .item, .pin, .dial { display:flex; align-items:center; gap:12px; }
+  .end { margin-left:auto; }
+  aside { position:relative; width:382px; padding:30px 38px 28px 34px; display:flex; flex-direction:column; background:radial-gradient(#67707a25 .8px, transparent 1px) 0 0/6px 6px,linear-gradient(var(--veil),var(--veil)),url('../../../web/src/terrain.svg') center/cover,#e0e4e8; }
+  aside:after { content:''; position:absolute; inset:0 0 0 auto; width:16px; background:var(--paper); mask:radial-gradient(circle at 8px 14px,transparent 4px,#111 4.5px) 0 0/16px 28px; }
+  .brand { font-size:27px; font-stretch:125%; font-weight:800; letter-spacing:-1px; }
+  .symbol { background:var(--signal); color:#171a1e; width:36px; height:36px; justify-content:center; }
+  svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .symbol svg { width:24px; height:24px; stroke-width:2.6; }
+  .art { height:228px; position:relative; display:grid; place-items:center; }
+  .art b { font:800 118px/1 Saira; font-stretch:125%; color:#abb1b5; letter-spacing:-7px; mask:linear-gradient(#303438,transparent); position:absolute; top:10px; }
+  .dial { margin-top:48px; padding:12px 16px; gap:8px; height:126px; box-shadow:0 6px #454a50, 0 13px #23262a, 0 24px 21px #0003; background:linear-gradient(135deg,#fff,#c5c9cd); border:2px solid #a4abb0; border-radius:7px; transform:skewY(8deg) skewX(-8deg); }
+  .slot { width:30px; height:90px; position:relative; background:linear-gradient(#202327,#14181c) center/6px 100% no-repeat,repeating-linear-gradient(#707779 0 1px,transparent 1px 9px) left center/6px 100% no-repeat; }
+  .cap { position:absolute; left:1px; top:0; width:28px; height:15px; border-radius:2px; box-shadow:0 4px #16181c,0 7px 5px #0005; background:linear-gradient(#60676e,#292d33 49%,#fff 50% 56%,#33383d 57%); transition:transform .32s cubic-bezier(.22,1,.36,1); }
+  .meter { width:56px; height:92px; background:#15191e; color:#ffea00; padding:4px; text-align:center; font-size:24px; font-weight:750; }
+  .meter:after { content:''; display:block; width:35px; height:35px; margin:6px auto; border-radius:50%; border:3px solid #353a40; background:linear-gradient(90deg,transparent 46%,#111 46% 54%,transparent 54%) 50% 1px/100% 14px no-repeat,#ffe600; transform:rotate(35deg); }
+  .tag:before { content:''; display:inline-block; margin-right:12px; width:26px; height:12px; background:repeating-linear-gradient(115deg,#171b20 0 3px,var(--signal) 3px 6px); }
+  nav { margin-top:15px; position:relative; isolation:isolate; }
+  nav button { width:100%; padding:0 16px; height:56px; gap:20px; font-weight:600; border-bottom:1px solid #969da955; }
+  nav button[aria-current=true] { color:#171a1e; }
+  nav button:not([aria-current=true]):hover, .item:hover, .box:hover { background:var(--row); }
+  nav b { font-size:13px; opacity:.75; }
+  #cursor { z-index:-1; position:absolute; inset:0 0 auto; height:56px; background:var(--signal); transition:transform 240ms cubic-bezier(.35,0,.25,1); }
+  aside footer { margin-top:auto; padding:16px 0 0; border-top:1px solid var(--line); }
+  main { flex:1; min-width:0; padding:30px 48px; }
+  .box,input { border:1px solid var(--line); border-radius:2px; background:var(--card); height:38px; font-size:14px; padding:0 14px; }
+  .box { font-weight:600; }
+  .label { color:var(--soft); font-size:13px; }
+  #machine, #previewName { display:inline-block; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
+  h1 { font-size:32px; margin-top:23px; padding-bottom:14px; border-bottom:2px solid; display:flex; align-items:baseline; gap:16px; }
+  h1 small { font-weight:600; font-size:12px; letter-spacing:.15em; font-stretch:125%; }
+  #page { animation:arrive .24s cubic-bezier(.22,1,.36,1); }
+  @keyframes arrive { from { transform:translateY(8px); opacity:.2; } }
+  p { color:var(--soft); margin:18px 0 14px; font-size:14px; }
+  .item { height:81px; border-bottom:1px solid var(--line); padding:0 12px; gap:18px; }
+  .item b { font-size:16px; display:block; }
+  .grip { cursor:grab; padding:10px; color:var(--soft); touch-action:none; }
+  .grip:focus-visible { outline:2px solid #ac9000; }
+  .item.dragging { background:var(--row); box-shadow:inset 3px 0 var(--signal); }
+  .item.off b,.item.off>svg { color:var(--soft); }
+  .switch { margin-left:auto; width:44px; height:24px; border-radius:24px; background:#a4a9ae; padding:3px; }
+  .switch:before { content:''; width:18px; height:18px; border-radius:100%; background:white; transition:transform .2s cubic-bezier(.35,0,.25,1); }
+  .switch[aria-checked=true] { background:var(--signal); }
+  .switch[aria-checked=true]:before { transform:translateX(20px); background:#171a1e; }
+  .preview { margin-top:29px; }
+  .sample { margin-top:10px; padding:18px 20px; background:var(--row); box-shadow:inset 4px 0 var(--signal); }
+  .sample small { display:block; margin-top:4px; }
+  .bubble { width:36px; height:36px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; background:var(--card); }
+  .pin { flex-direction:column; padding:10px; width:84px; background:var(--card); border:1px solid var(--line); font-size:13px; }
+  .pin[aria-pressed=true] { border-color:var(--ink); }
+  .swatch { width:100%; height:32px; background:#ffea00; position:relative; }
+  .s0:before { content:''; position:absolute; inset:5px auto 5px 5px; width:3px; background:#222; }
+  .s1:before { content:''; position:absolute; inset:0 0 auto auto; border:8px solid transparent; border-top-color:#222; border-right-color:#222; }
+  .s2:before { content:''; position:absolute; inset:0 auto 0 0; width:10px; background:repeating-linear-gradient(-45deg,#222 0 3px,transparent 3px 6px); }
+  .s3 { clip-path:polygon(0 0,80% 0,100% 12px,100% 100%,0 100%); }
+  .still *, .still *:before { transition:none !important; animation:none !important; }
+  @media(prefers-reduced-motion:reduce) { *,*:before { transition:none !important; animation:none !important; } }
+</style>
+<aside>
+  <div class="brand"><span class="symbol"><svg viewBox="0 0 24 24"><path d="M9 9H21V21H9ZM15 6V3H3V15H6"/></svg></span>ClipNote</div>
+  <div class="art" aria-hidden="true"><b>SET</b><div class="dial"><div class="meter">02</div></div></div>
+  <h3 class="tag">设置</h3>
+  <nav aria-label="设置分区"><div id="cursor"></div></nav>
+  <footer class="row"><b>ClipNote</b><small class="end">v1.5.2</small></footer>
+</aside>
+<main>
+  <div class="row"><a href="../2026-12-31-终端布局对比.html#home" target="_top" class="box">←　返回剪切板</a><span class="end label">本地演示　/　<span id="machine">工作电脑</span></span></div>
+  <div id="content"></div>
+</main>
+<script>
+  const get = sel => document.querySelector(sel);
+  const sections = ['外观','条目操作','列表','连接','账户','关于'];
+  const titles = ['APPEARANCE','ITEM ACTIONS','LIST','CONNECTION','ACCOUNT','ABOUT'];
+  const paths = [
+    'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
+    'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',
+    'M3 12H20M14 6L20 12L14 18',
+    'M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17',
+    'M9 9H21V21H9ZM15 6V3H3V15H6',
+    'M8 5H9M15 5H16M8 12H9M15 12H16M8 19H9M15 19H16'
+  ];
+  const labels = ['插件','编辑','转移','删除','复制'];
+  const hints = ['对整条文本应用已启用的处理插件','修改条目正文','移动到其他剪切板','确认后移除条目','将整条文本复制到系统剪贴板'];
+  const order = [0,1,2,3,4];
+  const enabled = [true,true,true,true,true];
+  const props = { dark:false, still:false, follow:true };
+  let style = 0;
+  const icon = i => `<svg viewBox="0 0 24 24"><path d="${paths[i]}"/></svg>`;
+  const toggle = (name,checked,key) => `<button role="switch" class="switch" aria-checked="${checked}" aria-label="${name}" data-key="${key}"></button>`;
+  const row = (title,note,control) => `<div class="item"><div><b>${title}</b><small>${note}</small></div>${control}</div>`;
+  const field = (title,note,key) => row(title,note,toggle(title,props[key],key));
+  const dial = get('.dial');
+  for(let i=0;i<5;i++) dial.insertAdjacentHTML('beforeend','<div class="slot"><div class="cap"></div></div>');
+  function meter(n) {
+    get('.meter').textContent = '0'+(n+1);
+    document.querySelectorAll('.cap').forEach((el,i)=>el.style.transform='translateY('+((n*32+i*29)%72)+'px)');
+  }
+  function sample() {
+    const visible = order.filter(i=>enabled[i]);
+    get('#tools').innerHTML = visible.map(i=>`<span class="bubble" title="${labels[i]}">${icon(i)}</span>`).join('') || '<small>所有操作已隐藏</small>';
+    get('#previewName').textContent = '14:32　/　'+get('#machine').textContent;
+  }
+  function paint() {
+    get('#actions').innerHTML = order.map(i=>`<div class="item ${enabled[i]?'':'off'}">
+      <button class="grip" data-id="${i}" aria-label="移动${labels[i]}，上下键排序">${icon(5)}</button>
+      ${icon(i)}<div><b>${labels[i]}</b><small>${hints[i]}</small></div>
+      ${toggle(labels[i],enabled[i],i)}</div>`).join('');
+    sample();
+  }
+  function move(id,index) {
+    const prev=order.indexOf(id);
+    if(index<0 || index>=order.length || index===prev) return;
+    order.splice(prev,1);
+    order.splice(index,0,id);
+    paint();
+    get('[data-id="'+id+'"]').focus();
+  }
+  function render(n) {
+    const pages = [
+      field('夜间模式','切换为炭黑背景与浅色文字','dark')+
+      field('减少动效','收起滑块过渡与分区切换动画','still')+
+      '<div class="item" style="height:128px"><div><b>置顶选中样式</b><small>选中已置顶的剪切板时显示</small></div><div class="row end">'+
+      ['左竖条','右上三角','斜纹条','切角'].map((name,i)=>`<button class="pin" aria-pressed="${style===i}" data-style="${i}"><i class="swatch s${i}"></i>${name}</button>`).join('')+
+      '</div></div>'+row('设备名称','添加条目时记录来源设备，留空则不记录','<form class="row end"><input maxlength="100" aria-label="设备名称"><button class="box">保存</button></form>'),
+      '<p>拖动手柄调整顺序，或聚焦手柄后按 ↑ ↓。关闭开关即可隐藏对应操作。</p><div id="actions"></div><div class="preview"><b class="tag">条目预览</b><div class="sample"><div>会议资料已更新，请按最新版本核对。<small id="previewName"></small></div><div class="row end" id="tools"></div></div></div>',
+      field('添加后滚动到底部','关闭后，只有停留在列表底部时才会跟随新条目。','follow'),
+      row('实时同步','通过 WebSocket 共享变更','<b class="end">已连接（模拟）</b>'),
+      row('退出登录','清除本机保存的 API Key','<button id="exit" class="box end">退出</button>')+'<p id="notice"></p>',
+      row('版本','剪记 · 跨设备纯文本剪切板','<b class="end">v1.5.2</b>')+row('项目地址','查看源码与更新','<span class="end">github.com/Syrnaxei/ClipNote</span>')
+    ];
+    get('#content').innerHTML = `<div id="page"><h1>${sections[n]} <small>// ${titles[n]}</small></h1>${pages[n]}</div>`;
+    document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-current',n===i));
+    get('#cursor').style.transform='translateY('+n*56+'px)';
+    meter(n);
+    if(n===1) paint();
+    if(n===0) {
+      get('input').value=get('#machine').textContent==='未设置'?'':get('#machine').textContent;
+      get('form').onsubmit=e=>{
+        e.preventDefault();
+        get('#machine').textContent=get('input').value.trim()||'未设置';
+        get('form button').textContent='已保存';
+      };
+      get('input').oninput=()=>get('form button').textContent='保存';
+    }
+    if(n===4) get('#exit').onclick=()=>get('#notice').textContent='演示模式不会清除密钥或退出真实账户。';
+  }
+  sections.forEach((name,i)=>{
+    const el=document.createElement('button');
+    el.innerHTML='<b>0'+(i+1)+'</b>'+name;
+    el.onclick=()=>render(i);
+    get('nav').append(el);
+  });
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button) return;
+    const {key}=button.dataset;
+    if(key!==undefined){
+      const state=button.getAttribute('aria-checked')!=='true';
+      button.setAttribute('aria-checked',state);
+      if(key in props){
+        props[key]=state;
+        if(key!=='follow') document.body.classList.toggle(key,state);
+      } else {
+        enabled[key]=state;
+        button.closest('.item').classList.toggle('off',!state);
+        sample();
+      }
+    }
+    if(button.classList.contains('pin')){
+      style=Number(button.dataset.style);
+      document.querySelectorAll('.pin').forEach(el=>el.setAttribute('aria-pressed',el===button));
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(!e.target.matches('.grip')||!['ArrowUp','ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const id=Number(e.target.dataset.id);
+    move(id,order.indexOf(id)+(e.key==='ArrowUp'?-1:1));
+  });
+  document.addEventListener('pointerdown',e=>{
+    const grip=e.target.closest('.grip');
+    if(!grip) return;
+    const list=get('#actions');
+    const rect=list.getBoundingClientRect();
+    list.setPointerCapture(e.pointerId);
+    const id=Number(grip.dataset.id);
+    grip.parentNode.classList.add('dragging');
+    list.onpointermove=evt=>{
+      const index=Math.floor((evt.clientY-rect.top)*order.length/rect.height);
+      move(id,index);
+      get('[data-id="'+id+'"]').parentNode.classList.add('dragging');
+    };
+    list.onlostpointercapture=()=>{
+      list.onpointermove=null;
+      list.querySelector('.dragging')?.classList.remove('dragging');
+    };
+  });
+  render(1);
+</script>
+</html>

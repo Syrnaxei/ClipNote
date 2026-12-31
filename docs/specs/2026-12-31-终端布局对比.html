@@ -191,6 +191,8 @@
     .motion *, .motion *::before { transition: none !important; animation: none !important; }
   }
 </style>
+<link rel="stylesheet" href="纸带随记/pages.css">
+<script src="纸带随记/pages.js"></script>
 <nav></nav><div id="wrap"><main></main></div><footer></footer>
 <details>
   <summary>查看交互与功能保留说明</summary>
@@ -318,7 +320,8 @@
       ${i===2?`<div class="sheet"><h2>条目操作</h2>${['复制','插件','编辑','转移','删除'].map((v,j)=>`<div class="row" style="border-bottom:1px solid #ddd;color:${j===4?'#ad3030':'inherit'}">${icon(['copy','plugin','edit','move','delete'][j])}${v}</div>`).join('')}<div class="action" style="margin-top:18px">取消</div></div>`:''}
     </div>`;
   // 预览只用内存数据，不访问剪贴板、接口或本地存储。
-  function preview() {
+  function preview(screen) {
+    const state = { names: [...list], marked: list.map((_,i) => i === 4) };
     const find = css => main.querySelector(css);
     const all = css => [...main.querySelectorAll(css)];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -354,8 +357,9 @@
     let noticeTimer;
     function notify(message) {
       clearTimeout(noticeTimer);
-      find('.attention').textContent = message;
-      noticeTimer = setTimeout(() => { find('.attention').textContent = ''; }, 1400);
+      const notice = find('.attention');
+      notice.textContent = message;
+      noticeTimer = setTimeout(() => { notice.textContent = ''; }, 1400);
     }
     function replay(el, name) {
       el.classList.remove(name);
@@ -378,7 +382,7 @@
     }
     function count() {
       rows.forEach((items, i) => {
-        boards[i].querySelector('small').textContent = items.at(-1)[0] + '　·　' + items.length + ' 条';
+        boards[i].querySelector('small').textContent = (items.at(-1)?.[0] ?? '暂无内容') + '　·　' + items.length + ' 条';
       });
       find('.heading small').textContent = rows[selected].length + ' 条';
     }
@@ -403,6 +407,7 @@
           button.setAttribute('aria-label','预览复制反馈');
         }, 1100);
       };
+      state.attach?.(el,i);
       feed.append(el);
       return el;
     }
@@ -411,11 +416,11 @@
       selected = i;
       boards.forEach((el,j) => el.setAttribute('aria-pressed',String(i === j)));
       position();
-      find('h1').textContent = list[i];
+      find('h1').textContent = state.names[i];
       input.value = drafts[i];
       add.disabled = !input.value.trim();
-      feed.classList.toggle('obscured', i === 4);
-      find('.eye').hidden = i !== 4;
+      feed.classList.toggle('obscured', state.marked[i]);
+      find('.eye').hidden = !state.marked[i];
       find('.eye').setAttribute('aria-pressed','false');
       find('.pin').hidden = i !== 0;
       feed.replaceChildren();
@@ -432,7 +437,7 @@
       event.currentTarget.setAttribute('aria-pressed',String(!blurred));
     };
     find('.search input').oninput = event => {
-      boards.forEach((el,i) => { el.hidden = !list[i].includes(event.target.value.trim()); });
+      boards.forEach((el,i) => { el.hidden = !state.names[i].includes(event.target.value.trim()); });
       find('.empty').hidden = boards.some(el => !el.hidden);
       position();
     };
@@ -479,13 +484,14 @@
       if (event.target.closest('span.tool, .rail .action')) notify('此入口仅作布局展示');
     };
     select(0);
+    if (screen) workspacePanels(screen, { state, rows, boards, select, current: () => selected, notify });
   }
 
   const demo = () => `<aside class="rail col paper">${logo}${display('LOG')}
     <div class="row"><i class="signal"></i><h3>剪切板</h3><small>05</small></div>
     <label class="row search">${icon('search')}<input type="search" placeholder="搜索剪切板" aria-label="搜索剪切板"></label>
     <div class="boards"><div class="glide"></div>${list.map((name,i)=>`
-      <button class="board"><b>0${i+1}</b>${name}${i===4?icon('hide'):i?'':icon('pin')}<small class="end"></small></button>`).join('')}
+      <button class="board"><b>0${i+1}</b><span class="board-name">${name}</span>${i===4?icon('hide'):i?'':icon('pin')}<small class="end"></small></button>`).join('')}
       <small class="empty" hidden>没有匹配的剪切板</small>
     </div>${create}</aside>
     <section class="desk col">
@@ -518,6 +524,13 @@
     document.querySelector('#wrap').style.cssText = 'width:'+1280*scale+'px;height:'+800*scale+'px;overflow:hidden';
   }
   function show() {
+    const screen = location.hash.slice(1);
+    if (Object.hasOwn(screens, screen)) {
+      showScreen(screen);
+      resize();
+      return;
+    }
+    main.classList.remove('reduced');
     const [title,render,note] = views[Number(location.hash.slice(1))-1] || views[0];
     document.querySelector('nav').innerHTML = '<b>剪记　/　布局对比</b>'+views.map(([v],i)=>`<a class="${v===title?'active':''}" href="#${i+1}">${v}</a>`).join('');
     const toggle = document.createElement('button');
@@ -530,6 +543,7 @@
     };
     updateLabel();
     document.querySelector('nav').append(toggle);
+    document.querySelector('nav').insertAdjacentHTML('beforeend','<a href="#access" style="background:#ffea00">A　更多界面 →</a>');
     main.onclick = null;
     main.classList.toggle('motion',render === demo);
     main.innerHTML = render();

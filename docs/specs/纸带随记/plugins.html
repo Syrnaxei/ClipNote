@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>ClipNote · 插件管理</title>
+<style>
+  @font-face {font-family:Saira;src:url('../../../web/public/fonts/Saira-var.woff2');font-weight:400 800;font-stretch:100% 125%}
+  * {box-sizing:border-box}
+  :root {--yellow:#ffea00;--ink:#191c22;--stop:cubic-bezier(.22,1,.36,1)}
+  body {margin:0;width:1280px;height:800px;display:flex;background:#fbfbf8;color:var(--ink);font:15px/1.55 Saira,'PingFang SC',sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums}
+  h1,h2,h3,p,pre {margin:0}
+  button,a {font:inherit;cursor:pointer;color:inherit;background:none;border:none;text-decoration:none;padding:0;transition:background .18s,color .18s,transform .18s var(--stop)}
+  button:active,a:active {transform:scale(.975)}
+  :focus-visible {outline:2px solid #866600;outline-offset:2px}
+  .row,.brand,.mark,button,a {display:flex;align-items:center;gap:12px}
+  .end {margin-left:auto}
+  small {font-size:13px;color:#595f65}
+  svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  aside {display:flex;flex-direction:column;width:382px;position:relative;padding:30px 38px 28px 34px;background:radial-gradient(#242b3912 .75px,transparent .9px) 0 0 / 6px 6px,linear-gradient(135deg,#f6f6f2ed,#e2e6e9cf),url('../../../web/src/terrain.svg') center / cover,#f4f5f6}
+  aside:after {content:'';position:absolute;inset:0 0 0 auto;width:16px;background:#fbfbf8;mask:radial-gradient(circle at 8px 14px,transparent 4px,#111 4.5px) 0 0/16px 28px}
+  .brand {font-size:27px;font-weight:800;letter-spacing:-1px;font-stretch:125%}
+  .mark {height:36px;width:36px;background:var(--yellow);justify-content:center}
+  .mark svg {width:24px;height:24px;stroke-width:2.6}
+  .back {font-size:13px;padding:6px 10px;gap:6px;border:1px solid #aeb3b7}
+  .back:hover,.item:hover {background:#ffffffa8}
+  .motif {height:179px;position:relative}
+  .motif b {position:absolute;inset:15px 0 0;text-align:center;font-size:100px;letter-spacing:-5px;font-weight:800;font-stretch:125%;line-height:1;color:#a0a8b0;mask-image:linear-gradient(#222 0%,transparent 80%)}
+  .motif svg {position:absolute;left:50px;top:23px;width:204px;height:146px;stroke:none;filter:drop-shadow(0 10px 7px #19212c40)}
+  .group {margin:10px 0 8px;font-size:16px}
+  .group:not(:first-child) {margin-top:28px}
+  .signal {display:inline-block;width:24px;height:12px;background:repeating-linear-gradient(115deg,#171b20 0 3px,var(--yellow) 3px 6px);transform:skew(-8deg)}
+  .group small {margin-left:auto;font-size:12px;font-weight:500}
+  .library {overflow:auto;min-height:0}
+  .item {width:100%;height:64px;padding:0 14px;border-bottom:1px solid #20293226;text-align:left;line-height:1.4;position:relative;isolation:isolate}
+  .item::before {content:'';position:absolute;inset:0;background:var(--yellow);z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .22s var(--stop)}
+  .item[aria-pressed=true]::before {transform:scaleX(1)}
+  .item small {display:block;font-size:12px}
+  .status {margin-left:auto;font-size:13px;color:#5f6569}
+  .on {color:#191c22;font-weight:600}
+  .on:before {content:'';display:inline-block;width:7px;height:7px;margin-right:7px;background:#1e765a;transform:rotate(45deg)}
+  #importBtn {margin-top:auto;flex:none;justify-content:center;height:48px;background:#202328;color:white;font-weight:650;font-size:16px;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
+  #importBtn:hover {background:var(--yellow);color:var(--ink)}
+  main {flex:1;padding:30px 48px 28px;min-width:0}
+  header {height:42px}
+  .label {letter-spacing:.15em;color:#545a60;font-size:12px;font-weight:700;font-stretch:125%}
+  h1 {font-size:23px}
+  #detail {margin-top:29px}
+  .title {padding-bottom:16px;border-bottom:2px solid}
+  h2 {font-size:32px;line-height:1.3}
+  .round {width:34px;height:34px;justify-content:center;border-radius:50%;border:1px solid #c8cccf;background:white}
+  .round:hover {background:var(--yellow)}
+  .switch {font-size:14px;font-weight:600;min-height:44px}
+  .track {width:46px;padding:3px;border-radius:20px;background:#ccd0d3;transition:background .2s}
+  .track:after {content:'';display:block;background:white;width:19px;height:19px;border-radius:50%;transition:transform .24s cubic-bezier(.35,0,.25,1)}
+  [aria-checked=true] .track {background:var(--yellow)}
+  [aria-checked=true] .track:after {transform:translateX(21px);background:var(--ink)}
+  .author {margin:21px 0 13px;font-size:14px;font-weight:600}
+  .avatar {width:27px;height:27px;background:var(--ink);color:white;border-radius:50%;display:grid;place-items:center}
+  .author small {font-weight:500}
+  .description {font-size:16px}
+  .meta {margin:26px 0;display:grid;grid-template-columns:1fr 1.6fr;gap:12px;padding:16px 20px;background:#eff0ee;border-left:3px solid #d4d7d9}
+  .meta small {display:block;margin-bottom:6px}
+  .meta>div+div {padding-left:24px;border-left:1px solid #cdd1d3}
+  .meta b {font-weight:600}
+  code,pre,.id {font:14px/1.85 ui-monospace,Menlo,monospace}
+  .code {background:#1c2025;color:#e9ebef;border-radius:3px;overflow:hidden}
+  .codeHead {background:repeating-linear-gradient(-45deg,transparent 0 4px,#ffffff06 4px 5px),#292d32;padding:11px 20px;font-size:14px}
+  .codeHead span {font-size:12px;color:#c5c8cc}
+  pre {min-height:166px;padding:18px 22px;white-space:pre-wrap}
+  pre i {font-style:normal;color:#888f97;display:inline-block;width:40px;user-select:none}
+  pre em {font-style:normal;color:#f8e354}
+  .hint {margin:15px 0 28px;gap:7px}
+  .bottom {border-top:1px solid #cdd0d3;padding-top:18px}
+  .danger {font-size:14px;color:#a32828;padding:9px 14px;border:1px solid #c8aaaa;gap:7px}
+  .danger:hover,.red {background:#a32828;color:white}
+  dialog {padding:28px 32px 32px;width:510px;border:none;box-shadow:0 18px 56px #171a1e33;color:inherit;border-top:4px solid var(--yellow)}
+  dialog[open],.in {animation:enter .24s var(--stop)}
+  dialog::backdrop {background:#0f141a66;backdrop-filter:blur(5px)}
+  dialog h3 {font-size:24px}
+  dialog small {display:block;margin-top:4px}
+  dialog .meta {margin:22px 0;grid-template-columns:1fr 1fr}
+  dialog .meta b {font-size:21px}
+  .actions {justify-content:flex-end;margin-top:28px;gap:18px}
+  .actions button {min-width:90px;justify-content:center;border:1px solid #b7bdc2;border-radius:40px;height:42px;font-weight:600}
+  #confirm {min-width:148px;outline:1px solid #b5b8bb;outline-offset:3px;border:none}
+  .yellow {background:var(--yellow)}
+  #toast {position:fixed;bottom:32px;left:52%;background:#1c2025;border-left:4px solid var(--yellow);padding:10px 20px;color:white;font-size:14px}
+  [hidden] {display:none}
+  @keyframes enter {from{opacity:0;transform:translateY(7px)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<aside>
+  <div class="row">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24"><path d="M9 9H21V21H9ZM15 6V3H3V15H6"/></svg></span>ClipNote</div>
+    <a class="back end" target="_top" href="../2026-12-31-终端布局对比.html#home"><svg viewBox="0 0 24 24"><path d="M20 12H4L10 6M4 12L10 18"/></svg>返回</a>
+  </div>
+  <div class="motif" aria-hidden="true">
+    <b>.CVT</b>
+    <svg viewBox="0 0 204 146">
+      <defs>
+        <linearGradient id="lid" x2="0.2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
+        <linearGradient id="edge"><stop stop-color="#59626b"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+      </defs>
+      <g transform="translate(15 13) skewY(12)">
+        <path fill="#12191f" d="M0 30H139V98H0Z"/>
+        <path fill="url(#edge)" d="M139 30L176 -4V64L139 98Z"/>
+        <path fill="url(#lid)" d="M0 30L37 -4H176L139 30Z"/>
+        <path fill="#42494f" d="M9 26L36 1H163L137 26Z"/>
+        <path fill="#a6aeb5" d="M13 23L35 3H156L135 23Z"/>
+        <path fill="#ffea00" d="M0 33H139V87H0Z"/>
+        <path fill="#171b22" d="M8 38H130V82H8Z"/>
+        <path d="M19 57L28 48M19 57L28 66M45 57L36 48M45 57L36 66" stroke="#ffea00" stroke-width="3" fill="none"/>
+        <text x="56" y="65" fill="#fcfcf9" font-size="22" font-weight="800">CVT</text>
+        <path d="M100 45H123V71H100Z" fill="#343a42"/>
+        <path stroke="#ffea00" stroke-width="2" d="M105 49V67M109 49V67M116 49V67M119 49V67"/>
+        <path fill="#9da5ac" d="M139 30L176 -4V50L139 87Z"/>
+        <path fill="#383f49" d="M145 35L171 10V41L145 67Z"/>
+        <path stroke="#161b20" stroke-width="3" d="M149 36V59M155 30V53M161 24V47M167 18V41"/>
+      </g>
+    </svg>
+  </div>
+  <div id="library" class="library"></div>
+  <button id="importBtn"><svg viewBox="0 0 24 24"><path d="M4 14V21H20V14M12 15V3M6 9L12 3L18 9"/></svg>导入 .CVT 插件</button>
+</aside>
+<main>
+  <header class="row"><h1>插件管理</h1><span class="label">// PLUGINS</span><small class="end" id="total"></small></header>
+  <section id="detail"></section>
+</main>
+<dialog aria-labelledby="question">
+  <div class="row"><h3 id="question"></h3><button id="close" class="round end" aria-label="关闭">×</button></div>
+  <small id="source"></small>
+  <div id="versions" class="meta"></div>
+  <p id="warning"></p>
+  <div class="actions row"><button id="cancel">取消</button><button id="confirm"></button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+  const $=selector=>document.querySelector(selector);
+  const plugins=[
+    {name:'合并多行',id:'merge-lines',version:'1.0.0',on:true,desc:'将连续换行替换为单个空格，方便粘贴到单行输入框。',code:'function process(input) {\n  return input.replace(/\\n+/g, " ");\n}'},
+    {name:'去除首尾空白',id:'trim-whitespace',version:'1.0.0',on:false,desc:'去除文本开头和结尾的空白，保留中间的空格与换行。',code:'function process(input) {\n  return input.trim();\n}'},
+    {name:'复制选中',id:'copy-selection',version:'1.1.0',on:true,desc:'选中一段文本后，在浮动工具栏中一键复制选中的内容。',label:'复制选中',regex:'.+',code:"async function process(input) {\n  await clipnote.copy(input);\n  return '已复制 ' + input.length + ' 个字符';\n}"},
+    {name:'豆瓣搜索',id:'douban-search',version:'1.1.0',on:false,label:'查豆瓣',regex:'\\b(?:\\d{9}[\\dxX]|\\d{13})\\b',desc:'选中 ISBN 后，在新标签页中搜索对应图书。',code:"async function process(input) {\n  const q = encodeURIComponent(input.trim());\n  await clipnote.open('https://www.douban.com/search?q=' + q);\n}"}
+  ];
+  const sample={...plugins[2],version:'1.2.0',on:false,code:plugins[2].code.replace('已复制 ','已复制选中的 ')};
+  let selected=plugins[2],timer;
+  function notice(text) {
+    clearTimeout(timer);
+    $('#toast').textContent=text;
+    $('#toast').hidden=false;
+    timer=setTimeout(()=>$('#toast').hidden=true,1600);
+  }
+  function refresh() {
+    $('#total').textContent='已安装 '+plugins.length+' 个　/　已启用 '+plugins.filter(p=>p.on).length+' 个';
+    $('#library').replaceChildren();
+    for(const toolbar of [false,true]){
+      const items=plugins.filter(p=>!!p.label===toolbar);
+      if(!items.length) continue;
+      const title=document.createElement('h3');
+      title.className='row group';
+      title.innerHTML='<i class="signal"></i>'+(toolbar?'文本选择工具栏':'文本处理')+'<small>'+(toolbar?'可同时启用多个':'仅启用一个')+'</small>';
+      $('#library').append(title);
+      for(const item of items){
+        const button=document.createElement('button');
+        button.className='item';
+        button.setAttribute('aria-pressed',item===selected);
+        button.innerHTML='<span><b>'+item.name+'</b><small>v'+item.version+'</small></span><span class="status '+(item.on?'on':'')+'">'+(item.on?'启用中':'已停用')+'</span>';
+        button.onclick=()=>{selected=item;render();$('.item[aria-pressed=true]').focus({preventScroll:true})};
+        $('#library').append(button);
+      }
+    }
+  }
+  function render(){
+    refresh();
+    const p=selected;
+    if(!p){$('#detail').innerHTML='<h2>尚未安装插件</h2><p>点击左下方的导入按钮，试用示例插件。</p>';return}
+    $('#detail').innerHTML=`
+      <div class="row title">
+        <h2>${p.name}</h2>
+        <button class="round" id="copy" aria-label="复制插件名称"><svg viewBox="0 0 24 24"><path d="M9 9H21V21H9ZM15 6V3H3V15H6"/></svg></button>
+        <button class="switch end" role="switch" aria-label="启用插件" aria-checked="${p.on}">启用插件<span class="track"></span></button>
+      </div>
+      <div class="in">
+        <div class="row author"><span class="avatar">S</span>Syrnaxei<button id="github" aria-label="作者主页">↗</button><small>│　v${p.version}</small></div>
+        <p class="description">${p.desc}</p>
+        <div class="meta">
+          <div><small>${p.label?'按钮名称':'操作入口'}</small><b>${p.label||'条目操作'}</b></div>
+          <div><small>${p.label?'匹配正则':'启用规则'}</small>${p.label?'<code>'+p.regex+'</code>':'同时只能启用一个文本处理插件'}</div>
+        </div>
+        <div class="code">
+          <div class="row codeHead"><b>插件代码</b><span class="end">${p.id}.cvt</span></div>
+          <pre></pre>
+        </div>
+        <small class="row hint"><svg viewBox="0 0 24 24"><path d="M12 2L4 5V12Q4 18 12 22Q20 18 20 12V5ZM9 12L11 14L16 9"/></svg>插件在 Worker 中运行，可访问网络。请核对来源和代码后再启用。</small>
+        <div class="row bottom"><small>插件 ID　<span class="id">${p.id}</span></small><button class="end danger" id="delete">删除插件</button></div>
+      </div>`;
+    p.code.split('\n').forEach((line,i)=>{
+      const num=document.createElement('i');
+      num.textContent=String(i+1).padStart(2,'0');
+      $('pre').append(num);
+      for(const part of line.split(/\b(async|function|await|return|const)\b/)){
+        if(/^(async|function|await|return|const)$/.test(part)){
+          const mark=document.createElement('em');
+          mark.textContent=part;
+          $('pre').append(mark);
+        } else $('pre').append(part);
+      }
+      $('pre').append('\n');
+    });
+    $('.switch').onclick=()=>{
+      const previous=!p.label&&!p.on&&plugins.find(other=>other.on&&!other.label);
+      if(previous){previous.on=false;notice('已停用「'+previous.name+'」')}
+      p.on=!p.on;
+      $('.switch').setAttribute('aria-checked',p.on);
+      refresh();
+    };
+    $('#copy').onclick=()=>notice('模拟复制「'+p.name+'」');
+    $('#github').onclick=()=>notice('演示中不访问外部网站');
+    $('#delete').onclick=()=>promptAction(true);
+  }
+  const dialog=$('dialog');
+  function promptAction(remove){
+    const existing=plugins.find(p=>p.id===sample.id);
+    const file=remove?selected:sample;
+    const label=remove?'删除':existing?'覆盖':'导入';
+    $('#question').textContent=label+'「'+file.name+'」？';
+    $('#source').textContent=remove?'插件 ID　'+file.id:'示例文件　'+file.id+'.cvt';
+    $('#versions').hidden=remove;
+    $('#versions').innerHTML='<div><small>当前版本</small><b>'+(existing?'v'+existing.version:'未安装')+'</b></div><div><small>导入版本</small><b>v'+sample.version+'</b></div>';
+    $('#warning').textContent=remove?'删除后将移除插件和它的私有存储，已处理的条目不受影响。':existing?'已存在相同 ID 的插件。覆盖将替换代码、作者和版本信息，并保留私有存储。新代码可以读取以前保存的数据。':'示例插件导入后默认停用，可在详情页启用。';
+    $('#confirm').textContent=label;
+    $('#confirm').className=remove||existing?'red':'yellow';
+    $('#confirm').onclick=()=>{
+      if(remove){
+        plugins.splice(plugins.indexOf(file),1);
+        selected=plugins[0];
+      }else if(existing){
+        selected=Object.assign(existing,sample,{on:existing.on});
+      }else{
+        selected={...sample};
+        plugins.push(selected);
+      }
+      dialog.close();
+      render();
+      notice('已模拟'+label+'「'+file.name+'」');
+    };
+    dialog.showModal();
+    $('#cancel').focus();
+  }
+  $('#close').onclick=$('#cancel').onclick=()=>dialog.close();
+  $('#importBtn').onclick=()=>promptAction(false);
+  render();
+</script>
+</html>
