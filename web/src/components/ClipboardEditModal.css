@@ -274,6 +274,9 @@ html.mobile .modal-card {
 
 .modal-close {
   flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -281,10 +284,16 @@ html.mobile .modal-card {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   cursor: pointer;
-  font-size: 22px;
+  transition: border-color 160ms ease;
 }
 
-.modal-close:hover { border-color: var(--text); }
+.modal-close svg {
+  transition: transform 220ms var(--ease-paper);
+}
+
+.modal-close:enabled:is(:hover, :focus-visible) { border-color: var(--text); }
+.modal-close:enabled:is(:hover, :focus-visible) svg { transform: rotate(90deg); }
+.modal-close:disabled { cursor: not-allowed; }
 
 html.mobile .modal-overlay { align-items: flex-end; }
 html.mobile .modal-card {
