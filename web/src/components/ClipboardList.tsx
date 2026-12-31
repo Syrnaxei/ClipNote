@@ -160,7 +160,7 @@ function ClipboardList({
 
   /**
    * 平滑滚到最新一条。自己添加时如果离底部很远，直接瞬移很生硬，
-   * 这里用和 CSS 同一条「纸张余韵」曲线补间；用户中途自己滚动就让位。
+   * 这里用和 CSS 同一条阻尼减速曲线补间；用户中途自己滚动就让位。
    */
   const animateScrollToLatest = (el: HTMLDivElement) => {
     cancelScrollAnim();

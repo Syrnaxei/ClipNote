@@ -353,3 +353,38 @@ html.mobile .sidebar-backdrop.is-open {
 .clipboard-card:focus-visible {
   outline-offset: -3px;
 }
+
+@media (max-width: 980px) {
+  .board-index .eyebrow {
+    display: none;
+  }
+
+  .clipboard-card {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}
+
+/* 桌面分屏仍保留并排侧栏和鼠标操作。 */
+@media (max-width: 620px) {
+  html:not(.mobile) .sidebar:not(.collapsed),
+  html:not(.mobile) .sidebar-inner {
+    width: 142px;
+  }
+
+  html:not(.mobile) .sidebar-inner {
+    padding: 20px 8px;
+  }
+
+  html:not(.mobile) :is(.board-symbol, .search-icon) {
+    display: none;
+  }
+
+  .clipboard-preview {
+    margin-left: 0;
+  }
+
+  .search-box {
+    padding-inline: 8px;
+  }
+}

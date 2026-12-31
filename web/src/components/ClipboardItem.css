@@ -284,3 +284,22 @@ html.mobile .content-text {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+@container (max-width: 320px) {
+  .item-meta, .edit-actions {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .item-device {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .action-buttons {
+    max-width: calc(100% - 20px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-radius: var(--radius-card);
+  }
+}

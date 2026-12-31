@@ -665,3 +665,32 @@ html.mobile .header-actions.open .menu-action {
 html.mobile .add-item-input {
   font-size: 16px;
 }
+
+@container (max-width: 310px) {
+  .list-footer, .clipboard-list-header, .header-actions, .duplicates-banner {
+    flex-wrap: wrap;
+  }
+
+  .list-footer .add-item-box {
+    flex-basis: 100%;
+  }
+
+  .add-item-button, .header-actions {
+    margin-left: auto;
+  }
+
+  .clipboard-list-header {
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .list-footer {
+    margin-top: 0;
+    padding-top: 8px;
+  }
+
+  .empty-state {
+    padding-inline: 0;
+  }
+}
