@@ -117,7 +117,8 @@ export const api = {
   }) =>
     request<{ plugin: Plugin }>('/api/plugins', {
       method: 'POST',
-      body: JSON.stringify(data),
+      // 创建时省略未填的主页，只有 PATCH 用 null 清除已有主页。
+      body: JSON.stringify({ ...data, github_url: data.github_url ?? undefined }),
     }),
   updatePlugin: (
     id: string,

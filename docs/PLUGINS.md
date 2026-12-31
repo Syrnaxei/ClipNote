@@ -41,7 +41,7 @@ function process(input) {
 | `version` | string | 是 | `x.y.z` 格式（每段为数字） | 语义化版本 |
 | `description` | string | 是 | 1–1000 字符 | 功能描述，展示在插件管理详情页 |
 | `type` | string | 否 | `text-transform` 或 `selection-toolbar` | 插件类型。缺省为 `text-transform`（兼容既有插件）；未知类型导入报错 |
-| `github_url` | string | 否 | GitHub 用户主页链接，接受 `github.com/<用户名>` 或 `https://github.com/<用户名>`（可带 `www.` 与尾部 `/`），存储时归一化为 `https://github.com/<用户名>` | 填写后详情页作者旁显示 GitHub 图标（点击跳转主页），并用 GitHub 头像替换文字头像 |
+| `github_url` | string | 否 | GitHub 用户主页链接，接受 `github.com/<用户名>` 或 `https://github.com/<用户名>`（可带 `www.` 与尾部 `/`），存储时归一化为 `https://github.com/<用户名>` | 新建时未填则省略该字段，更新时传 `null` 可清空。填写后详情页作者旁显示 GitHub 图标（点击跳转主页），并用 GitHub 头像替换文字头像 |
 
 `selection-toolbar` 类型还有三个专属字段（`regex`、`button_name`），见第 4 节。
 
@@ -246,7 +246,7 @@ async function process(input) {
 ## 5. 导入与生命周期（通用）
 
 - 导入入口：「插件管理」界面（Header 插件按钮进入）→ 导入 .CVT 文件
-- 相同 `id` 的插件再次导入视为**更新**（名称、作者、版本、描述、GitHub 链接、类型、代码及类型专属字段均被替换）
+- 再次导入相同 `id` 时，先提示确认覆盖，确认后再**更新**（名称、作者、版本、描述、GitHub 链接、类型、代码及类型专属字段均被替换）
 - 新导入的插件默认未启用，需在插件管理界面手动启用
 - 启用规则**按类型区分**：
   - **文本处理插件单选启用**：同一时间最多只有一个处于启用状态；启用新插件会自动禁用之前的文本处理插件；删除当前启用的插件后，主界面条目上的插件按钮消失
