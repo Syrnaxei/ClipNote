@@ -1,0 +1,14 @@
+/* 保持插图自身尺寸稳定，收回占位的同时等比缩小，避免内部图形被挤压。 */
+.paper-rail > :is(.printer-stage, .mixer, .cartridge) {
+  height: var(--art-height);
+  transform-origin: center top;
+  pointer-events: none;
+  transition: margin-bottom 300ms var(--ease-paper), transform 300ms var(--ease-paper),
+    opacity 180ms ease;
+}
+
+.paper-rail[data-folded=true] > :is(.printer-stage, .mixer, .cartridge) {
+  margin-bottom: calc(16px - var(--art-height));
+  transform: scale(.42);
+  opacity: 0;
+}

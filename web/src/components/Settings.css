@@ -62,7 +62,7 @@
 .settings-row-text { flex: 1 1 170px; }
 .settings-card { overflow: hidden; }
 .mixer {
-  height: 228px;
+  --art-height: 228px;
   position: relative;
   display: grid;
   place-items: center;

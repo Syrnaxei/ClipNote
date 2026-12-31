@@ -20,7 +20,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  height: clamp(146px, 23vh, 212px);
+  --art-height: clamp(146px, 23vh, 212px);
 }
 
 .cartridge strong {

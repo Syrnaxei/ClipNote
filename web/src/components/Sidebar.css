@@ -423,7 +423,7 @@ html.mobile .sidebar-backdrop.is-open {
 
 .sidebar-inner .printer-stage {
   flex-shrink: 0;
-  height: clamp(120px, 29vh, 290px);
+  --art-height: clamp(120px, 29vh, 290px);
   margin: 8px 0 16px;
 }
 

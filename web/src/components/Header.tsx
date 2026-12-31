@@ -3,7 +3,6 @@ import './Header.css';
 
 interface HeaderProps {
   deviceName: string;
-  connected: boolean;
   sidebarOpen: boolean;
   onCreate: () => void;
   onToggleSidebar: () => void;
@@ -13,7 +12,6 @@ interface HeaderProps {
 
 function Header({
   deviceName,
-  connected,
   sidebarOpen,
   onCreate,
   onToggleSidebar,
@@ -35,9 +33,6 @@ function Header({
             </svg>
           </button>
         {!sidebarOpen && <Brand />}
-        <span className={`sync-state ${connected ? 'online' : ''}`} role="status" title={connected ? '同步在线' : '连接中'}>
-          {connected ? '同步在线' : '连接中'}
-        </span>
         {deviceName && <span className="header-device">{deviceName}</span>}
       </div>
       <button className="header-icon-button quick-create" onClick={onCreate} aria-label="新建剪切板">＋</button>

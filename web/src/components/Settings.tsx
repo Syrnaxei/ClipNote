@@ -1,3 +1,4 @@
+import IllustratedRail from './IllustratedRail';
 import Brand from './Brand';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { version as APP_VERSION } from '../../package.json';
@@ -248,7 +249,7 @@ function Settings({
   return (
     <div className="settings">
       <div className="settings-body">
-        <aside className="settings-rail paper-rail">
+        <IllustratedRail className="settings-rail">
           <Brand />
           <div className="mixer" aria-hidden="true">
             <b>SET</b>
@@ -278,7 +279,7 @@ function Settings({
           ))}
           </nav>
           <span className="settings-nav-version">v{APP_VERSION}</span>
-        </aside>
+        </IllustratedRail>
         <div className="settings-main" ref={mainRef}>
       <div className="settings-topbar">
         <button className="settings-back" onClick={onBack}>
@@ -288,7 +289,7 @@ function Settings({
           </svg>
           返回剪切板
         </button>
-        <span>{connected ? '同步在线' : '连接中'}{deviceName && `　/　${deviceName}`}</span>
+        <span>{deviceName}</span>
       </div>
 
 

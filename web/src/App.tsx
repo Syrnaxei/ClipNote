@@ -583,7 +583,6 @@ function App() {
           )}
           <div className="workbench">
             <Header
-              connected={connected}
               deviceName={deviceName}
               sidebarOpen={sidebarOpen}
               onCreate={() => setCreateOpen(true)}

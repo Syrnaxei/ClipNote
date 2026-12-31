@@ -1,3 +1,4 @@
+import IllustratedRail from './IllustratedRail';
 import Brand from './Brand';
 import Printer, { type PrinterHandle } from './Printer';
 import { useState, type Ref } from 'react';
@@ -53,7 +54,7 @@ function Sidebar({
         />
       )}
       <div inert={collapsed} className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
-        <div className="sidebar-inner paper-rail">
+        <IllustratedRail className="sidebar-inner">
         <div className="rail-brand">
           <Brand />
           <button className="motion-switch" aria-pressed={reduced} onClick={onToggleMotion}>
@@ -79,7 +80,7 @@ function Sidebar({
           />
         </div>
 
-        <div className="clipboard-list">
+        <div className="clipboard-list" data-rail-list>
           {activeIndex >= 0 && (
             <div className="board-marker" style={{ transform: `translateY(${activeIndex * 100}%)` }} />
           )}
@@ -139,7 +140,7 @@ function Sidebar({
             </span>
           </button>
         </div>
-      </div>
+        </IllustratedRail>
       </div>
     </>
   );

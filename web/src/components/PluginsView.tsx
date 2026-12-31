@@ -1,3 +1,4 @@
+import IllustratedRail from './IllustratedRail';
 import Brand from './Brand';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './PluginsView.css';
@@ -200,7 +201,7 @@ function PluginsView({ onBack }: PluginsViewProps) {
 
   return (
     <div className="plugins">
-      <aside className="plugins-rail paper-rail">
+      <IllustratedRail className="plugins-rail">
         <div className="rail-brand">
           <Brand />
         <button className="plugins-back" onClick={onBack}>
@@ -222,7 +223,7 @@ function PluginsView({ onBack }: PluginsViewProps) {
           </div>
         )}
 
-        <div className="plugins-master">
+        <div className="plugins-master" data-rail-list>
           {loaded && plugins.length === 0 ? (
             <div className="plugins-empty">
               <p>还没有插件</p>
@@ -283,7 +284,7 @@ function PluginsView({ onBack }: PluginsViewProps) {
             if (file) handleImport(file);
           }}
         />
-      </aside>
+      </IllustratedRail>
       <div className="plugins-detail">
         <div className="plugins-head">
           <h1>插件管理 <span className="eyebrow">// PLUGINS</span></h1>

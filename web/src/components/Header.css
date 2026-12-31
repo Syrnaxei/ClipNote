@@ -7,7 +7,7 @@
   --gutter: clamp(16px, 4vw, 72px);
 }
 
-.header, .header-left, .header-right, .sync-state, .header-icon-button {
+.header, .header-left, .header-right, .header-icon-button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -32,20 +32,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.header-device::before { content: '/　'; }
-
-.sync-state { white-space: nowrap; }
-
-.sync-state::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--error);
-  transform: rotate(45deg);
-}
-
-.sync-state.online::before { background: var(--text-3); }
 
 .header-icon-button {
   background: var(--surface);
@@ -116,6 +102,5 @@ html.mobile .header-device { display: none; }
 }
 
 @media (max-width: 420px) {
-  html:not(.mobile) .sync-state { font-size: 0; }
   html:not(.mobile) .header { gap: 4px; }
 }
