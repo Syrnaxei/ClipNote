@@ -48,6 +48,8 @@ interface ClipboardListProps {
   dupGroups: DuplicateGroup[] | null;
   activePlugin: Plugin | null;
   itemActions: ItemActionSetting;
+  newContent: string;
+  setNewContent: (text: string) => void;
   onTyping: () => void;
   onAddItem: (content: string) => Promise<boolean>;
   onDeleteItem: (id: number) => void;
@@ -75,6 +77,8 @@ function ClipboardList({
   dupGroups,
   activePlugin,
   itemActions,
+  newContent,
+  setNewContent,
   onTyping,
   onAddItem,
   onDeleteItem,
@@ -91,12 +95,6 @@ function ClipboardList({
   noticeVisible,
 }: ClipboardListProps) {
   const [expanded, setExpanded] = useState(false);
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
-  const newContent = clipboard ? drafts[clipboard.id] ?? '' : '';
-  const setNewContent = (text: string) => {
-    if (!clipboard) return;
-    setDrafts(prev => ({ ...prev, [clipboard.id]: text }));
-  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [pluginTarget, setPluginTarget] = useState<ClipboardItem | null>(null);
@@ -371,13 +369,6 @@ function ClipboardList({
       selfAddRef.current = false;
       return;
     }
-    // 请求期间可能切换剪切板，或在同一块板上继续输入。
-    setDrafts(prev => {
-      if (prev[clipboard.id] !== newContent) return prev;
-      const next = { ...prev };
-      delete next[clipboard.id];
-      return next;
-    });
     setExpanded(false);
   };
 

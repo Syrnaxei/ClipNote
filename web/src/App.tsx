@@ -131,6 +131,7 @@ function App() {
   const [itemsByClipboard, setItemsByClipboard] = useState<Record<number, ClipboardItem[]>>({});
   const [failedItemLoads, setFailedItemLoads] = useState<ReadonlySet<number>>(new Set());
   const [activeId, setActiveId] = useState<number | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [dupGroups, setDupGroups] = useState<DuplicateGroup[] | null>(null);
   const [activePlugin, setActivePlugin] = useState<Plugin | null>(null);
   const [toolbarPlugins, setToolbarPlugins] = useState<Plugin[]>([]);
@@ -226,7 +227,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!authed) return;
+    if (!authed) {
+      setDrafts({});
+      return;
+    }
 
     let disposed = false;
 
@@ -265,6 +269,11 @@ function App() {
           case 'clipboard.deleted': {
             const { id } = event.payload;
             setClipboards((prev) => prev.filter((c) => c.id !== id));
+            setDrafts(prev => {
+              const next = { ...prev };
+              delete next[id];
+              return next;
+            });
             setItemsByClipboard((prev) => {
               const next = { ...prev };
               delete next[id];
@@ -400,6 +409,13 @@ function App() {
         content,
         device ? { device, device_type: 'Web' } : undefined,
       );
+      // 发送期间可以切换视图或继续输入，只清空成功发送的那一份草稿。
+      setDrafts(prev => {
+        if (prev[clipboard.id] !== drafts[clipboard.id]) return prev;
+        const next = { ...prev };
+        delete next[clipboard.id];
+        return next;
+      });
       return true;
     } catch {
       showNotice({ text: '添加失败，请重试' });
@@ -575,34 +591,38 @@ function App() {
               onToggleSettings={() => setView('settings')}
               onTogglePlugins={() => setView('plugins')}
             />
-          <ClipboardList
-            onTyping={() => printer.current?.pulse()}
-            onCreate={() => setCreateOpen(true)}
-            clipboard={clipboards.find((c) => c.id === activeId) ?? null}
-            clipboards={clipboards}
-            items={activeItems ?? []}
-            loading={activeId !== null && activeItems === undefined && !activeLoadFailed}
-            loadError={activeLoadFailed}
-            onRetryLoad={retryLoadItems}
-            dupGroups={dupGroups}
-            activePlugin={activePlugin}
-            itemActions={itemActions}
-            onAddItem={handleAddItem}
-            onDeleteItem={async (id) => {
-              await api.deleteItem(id);
-            }}
-            onEditItem={handleEditItem}
-            onMoveItem={handleMoveItem}
-            onCopyItem={handleCopyItem}
-            onPluginApply={handlePluginApply}
-            onCheckDuplicates={handleCheckDuplicates}
-            onClearDuplicates={() => setDupGroups(null)}
-            onDeleteClipboard={handleDeleteClipboard}
-            onUpdateClipboard={handleUpdateClipboard}
-            onTogglePinned={handleTogglePinned}
-            followOnAdd={followOnAdd}
-            noticeVisible={notice !== null}
-          />
+            <ClipboardList
+              newContent={activeId === null ? '' : drafts[activeId] ?? ''}
+              setNewContent={text => {
+                if (activeId !== null) setDrafts(prev => ({ ...prev, [activeId]: text }));
+              }}
+              onTyping={() => printer.current?.pulse()}
+              onCreate={() => setCreateOpen(true)}
+              clipboard={clipboards.find((c) => c.id === activeId) ?? null}
+              clipboards={clipboards}
+              items={activeItems ?? []}
+              loading={activeId !== null && activeItems === undefined && !activeLoadFailed}
+              loadError={activeLoadFailed}
+              onRetryLoad={retryLoadItems}
+              dupGroups={dupGroups}
+              activePlugin={activePlugin}
+              itemActions={itemActions}
+              onAddItem={handleAddItem}
+              onDeleteItem={async (id) => {
+                await api.deleteItem(id);
+              }}
+              onEditItem={handleEditItem}
+              onMoveItem={handleMoveItem}
+              onCopyItem={handleCopyItem}
+              onPluginApply={handlePluginApply}
+              onCheckDuplicates={handleCheckDuplicates}
+              onClearDuplicates={() => setDupGroups(null)}
+              onDeleteClipboard={handleDeleteClipboard}
+              onUpdateClipboard={handleUpdateClipboard}
+              onTogglePinned={handleTogglePinned}
+              followOnAdd={followOnAdd}
+              noticeVisible={notice !== null}
+            />
           </div>
         </div>
       )}
