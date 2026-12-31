@@ -519,6 +519,8 @@ function App() {
       >
       {renderedView === 'settings' ? (
         <Settings
+          reduced={reduced}
+          onToggleMotion={() => setReduced(v => !v)}
           theme={theme}
           onThemeChange={syncTheme}
           pinStyle={pinStyle}

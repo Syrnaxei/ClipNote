@@ -1,8 +1,9 @@
+import Brand from './Brand';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { version as APP_VERSION } from '../../package.json';
 import './Settings.css';
 import './ClipboardItem.css';
-import { MOTION, SHIFT_EASE, prefersReducedMotion } from '../motion';
+import { MOTION, SHIFT_EASE } from '../motion';
 import { PIN_STYLES, type PinStyle } from '../pinStyle';
 import {
   ITEM_ACTIONS,
@@ -43,50 +44,6 @@ const ACTION_ICONS: Record<ItemActionId, React.ReactNode> = {
   ),
 };
 
-const NAV_ICONS: Record<SectionId, React.ReactNode> = {
-  appearance: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
-  ),
-  actions: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M15 3v18" />
-    </svg>
-  ),
-  list: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="9" y1="6" x2="21" y2="6" />
-      <line x1="9" y1="12" x2="21" y2="12" />
-      <line x1="9" y1="18" x2="21" y2="18" />
-      <circle cx="4" cy="6" r="1" />
-      <circle cx="4" cy="12" r="1" />
-      <circle cx="4" cy="18" r="1" />
-    </svg>
-  ),
-  connection: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-      <circle cx="12" cy="20" r="1" />
-    </svg>
-  ),
-  account: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
-    </svg>
-  ),
-  about: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 16v-5M12 8h.01" />
-    </svg>
-  ),
-};
-
 type SectionId = 'appearance' | 'actions' | 'list' | 'connection' | 'account' | 'about';
 
 const SECTIONS: { id: SectionId; label: string }[] = [
@@ -104,6 +61,8 @@ const ROW_HEIGHT_FALLBACK = 48;
 const ROW_EASE = `transform ${MOTION.listShift}ms ${SHIFT_EASE}`;
 
 interface SettingsProps {
+  reduced: boolean;
+  onToggleMotion: () => void;
   theme: 'light' | 'dark';
   onThemeChange: (theme: 'light' | 'dark', origin?: { x: number; y: number }) => void;
   pinStyle: PinStyle;
@@ -120,6 +79,7 @@ interface SettingsProps {
 }
 
 function Settings({
+  reduced, onToggleMotion,
   theme,
   onThemeChange,
   pinStyle,
@@ -138,10 +98,7 @@ function Settings({
   const [deviceDraft, setDeviceDraft] = useState(deviceName);
   const [activeSection, setActiveSection] = useState<SectionId>('appearance');
   const mainRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const scrollLockRef = useRef(0);
-  const [navIndicator, setNavIndicator] = useState({ top: 0, height: 0 });
-  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
+  const index = SECTIONS.findIndex(section => section.id === activeSection);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [dragY, setDragY] = useState(0);
@@ -156,20 +113,13 @@ function Settings({
   const itemActionsRef = useRef(itemActions);
   itemActionsRef.current = itemActions;
 
-  /* 设置导航的滑动指示块：跟着选中项走，位置关系一直可见 */
   useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const item = nav.querySelector<HTMLElement>(
-      `.settings-nav-item[data-section="${activeSection}"]`,
-    );
-    if (!item) return;
-    setNavIndicator({ top: item.offsetTop, height: item.offsetHeight });
+    mainRef.current?.scrollTo(0, 0);
   }, [activeSection]);
 
   useEffect(() => {
     if (dragIndex === null) return;
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       const d = dragRef.current;
       d.offsetY = e.clientY - d.startY;
       setDragY(d.offsetY);
@@ -189,7 +139,7 @@ function Settings({
         setDragOverIndex(target);
       }
     };
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       const { index: from, overIndex: to } = dragRef.current;
@@ -207,15 +157,19 @@ function Settings({
         requestAnimationFrame(() => setTransitionDisabled(false)),
       );
     };
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('pointermove', handlePointerMove);
+    document.addEventListener('pointerup', handlePointerUp);
+    document.addEventListener('pointercancel', handlePointerUp);
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerup', handlePointerUp);
+      document.removeEventListener('pointercancel', handlePointerUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     };
   }, [dragIndex, onItemActionsChange]);
 
-  const handleActionDragStart = (index: number, e: React.MouseEvent) => {
+  const handleActionDragStart = (index: number, e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
     const row = (e.currentTarget as HTMLElement).closest(
@@ -266,32 +220,12 @@ function Settings({
     return { transition: ROW_EASE };
   };
 
-  const scrollToSection = (id: SectionId) => {
-    const el = sectionRefs.current[id];
-    if (!el) return;
-    // 点哪一项指示块就先滑到哪，滚动过程中不让 scrollspy 来回改
-    setActiveSection(id);
-    scrollLockRef.current = Date.now() + 420;
-    el.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  };
-
-  const handleMainScroll = () => {
-    const main = mainRef.current;
-    if (!main) return;
-    if (Date.now() < scrollLockRef.current) return;
-    const scrollTop = main.scrollTop;
-    let current: SectionId = SECTIONS[0].id;
-    for (const { id } of SECTIONS) {
-      const el = sectionRefs.current[id];
-      if (el && el.offsetTop - 24 <= scrollTop) current = id;
-    }
-    if (scrollTop + main.clientHeight >= main.scrollHeight - 4) {
-      current = SECTIONS[SECTIONS.length - 1].id;
-    }
-    setActiveSection(current);
+  const moveAction = (from: number, to: number) => {
+    if (to < 0 || to >= itemActions.order.length) return;
+    const order = [...itemActions.order];
+    const [moved] = order.splice(from, 1);
+    order.splice(to, 0, moved);
+    onItemActionsChange({ ...itemActions, order });
   };
 
   const startEditDevice = () => {
@@ -313,48 +247,56 @@ function Settings({
 
   return (
     <div className="settings">
+      <div className="settings-body">
+        <aside className="settings-rail paper-rail">
+          <Brand />
+          <div className="mixer" aria-hidden="true">
+            <b>SET</b>
+            <div className="dial">
+              <div className="meter">0{index + 1}</div>
+              {[23, 59, 11, 48, 7].map((y, i) => (
+                <div key={i} className="slot">
+                  <span className="cap" style={{ transform: `translateY(${(y + index * (13 + i)) % 72}px)` }} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <h1 className="board-index">设置</h1>
+          <nav className="settings-nav" aria-label="设置分区">
+            <span className="settings-nav-indicator" style={{ transform: `translateY(${index * 100}%)` }} />
+          {SECTIONS.map(({ id, label }, position) => (
+            <button
+              key={id}
+              data-section={id}
+              className={`settings-nav-item ${activeSection === id ? 'active' : ''}`}
+              aria-current={activeSection === id}
+              onClick={() => setActiveSection(id)}
+            >
+              <small>0{position + 1}</small>
+              {label}
+            </button>
+          ))}
+          </nav>
+          <span className="settings-nav-version">v{APP_VERSION}</span>
+        </aside>
+        <div className="settings-main" ref={mainRef}>
       <div className="settings-topbar">
         <button className="settings-back" onClick={onBack}>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
           </svg>
-          返回
+          返回剪切板
         </button>
-        <h1>设置</h1>
-        <span className="eyebrow">// SETTINGS</span>
+        <span>{connected ? '同步在线' : '连接中'}{deviceName && `　/　${deviceName}`}</span>
       </div>
 
-      <div className="settings-body">
-        <nav className="settings-nav" aria-label="设置分区" ref={navRef}>
-          <span
-            className="settings-nav-indicator"
-            aria-hidden="true"
-            style={{ top: navIndicator.top, height: navIndicator.height }}
-          />
-          {SECTIONS.map(({ id, label }) => (
-            <button
-              key={id}
-              data-section={id}
-              className={`settings-nav-item ${activeSection === id ? 'active' : ''}`}
-              onClick={() => scrollToSection(id)}
-            >
-              {NAV_ICONS[id]}
-              {label}
-            </button>
-          ))}
-          <div className="settings-nav-spacer" />
-          <span className="settings-nav-version">v{APP_VERSION}</span>
-        </nav>
 
-        <div className="settings-main" ref={mainRef} onScroll={handleMainScroll}>
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.appearance = el;
-            }}
+            hidden={activeSection !== 'appearance'}
           >
-            <h2 className="settings-section-heading">外观</h2>
+            <h2 className="settings-section-heading">外观 <span className="eyebrow">// APPEARANCE</span></h2>
             <div className="settings-card">
               <div className="settings-row">
                 <div className="settings-row-text">
@@ -374,6 +316,16 @@ function Settings({
                     });
                   }}
                 >
+                  <span className="toggle-knob" />
+                </button>
+              </div>
+              <div className="settings-row">
+                <div className="settings-row-text">
+                  <span className="settings-row-label">减少动效</span>
+                  <span className="settings-row-desc">关闭走纸和切换动画，始终尊重系统的减少动态效果设置</span>
+                </div>
+                <button className={`toggle-switch ${reduced ? 'on' : ''}`} role="switch"
+                  aria-checked={reduced} aria-label="减少动效" onClick={onToggleMotion}>
                   <span className="toggle-knob" />
                 </button>
               </div>
@@ -432,11 +384,9 @@ function Settings({
 
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.actions = el;
-            }}
+            hidden={activeSection !== 'actions'}
           >
-            <h2 className="settings-section-heading">条目操作</h2>
+            <h2 className="settings-section-heading">条目操作 <span className="eyebrow">// ITEM ACTIONS</span></h2>
             <div
               className={`settings-card ${dragIndex !== null ? 'card-dragging' : ''}`}
             >
@@ -444,7 +394,7 @@ function Settings({
                 <div className="settings-row-text">
                   <span className="settings-row-label">操作按钮</span>
                   <span className="settings-row-desc">
-                    拖动手柄调整顺序，开关控制显示 / 隐藏
+                    拖动手柄或聚焦后按 ↑ ↓ 调整顺序，用开关控制显示
                   </span>
                 </div>
               </div>
@@ -459,10 +409,15 @@ function Settings({
                       className={`action-row ${hidden ? 'hidden-row' : ''}`}
                       style={getActionRowStyle(index)}
                     >
-                      <span
+                      <button
                         className="action-drag"
-                        aria-hidden="true"
-                        onMouseDown={(e) => handleActionDragStart(index, e)}
+                        aria-label={`调整${action.label}顺序`}
+                        onKeyDown={event => {
+                          if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+                          event.preventDefault();
+                          moveAction(index, index + (event.key === 'ArrowDown' ? 1 : -1));
+                        }}
+                        onPointerDown={(e) => handleActionDragStart(index, e)}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                           <circle cx="9" cy="5" r="1.7" />
@@ -472,7 +427,7 @@ function Settings({
                           <circle cx="9" cy="19" r="1.7" />
                           <circle cx="15" cy="19" r="1.7" />
                         </svg>
-                      </span>
+                      </button>
                       <span className="action-icon">{ACTION_ICONS[id]}</span>
                       <div className="action-text">
                         <span className="action-name">{action.label}</span>
@@ -494,11 +449,7 @@ function Settings({
             </div>
             <div className="settings-card action-preview" aria-hidden="true">
               <div className="action-preview-item">
-                <span className="action-preview-thumb" />
-                <div className="action-preview-text">
-                  <span className="action-preview-line" />
-                  <span className="action-preview-line short" />
-                </div>
+                <div className="action-preview-text">会议资料已更新，请按最新版核对。</div>
                 <div className="action-preview-actions">
                   {itemActions.order
                     .filter((id) => !itemActions.hidden.includes(id))
@@ -521,11 +472,9 @@ function Settings({
 
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.list = el;
-            }}
+            hidden={activeSection !== 'list'}
           >
-            <h2 className="settings-section-heading">列表</h2>
+            <h2 className="settings-section-heading">列表 <span className="eyebrow">// LIST</span></h2>
             <div className="settings-card">
               <div className="settings-row">
                 <div className="settings-row-text">
@@ -549,11 +498,9 @@ function Settings({
 
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.connection = el;
-            }}
+            hidden={activeSection !== 'connection'}
           >
-            <h2 className="settings-section-heading">连接</h2>
+            <h2 className="settings-section-heading">连接 <span className="eyebrow">// CONNECTION</span></h2>
             <div className="settings-card">
               <div className="settings-row">
                 <div className="settings-row-text">
@@ -570,11 +517,9 @@ function Settings({
 
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.account = el;
-            }}
+            hidden={activeSection !== 'account'}
           >
-            <h2 className="settings-section-heading">账户</h2>
+            <h2 className="settings-section-heading">账户 <span className="eyebrow">// ACCOUNT</span></h2>
             <div className="settings-card">
               <div className="settings-row">
                 <div className="settings-row-text">
@@ -590,11 +535,9 @@ function Settings({
 
           <section
             className="settings-section"
-            ref={(el) => {
-              sectionRefs.current.about = el;
-            }}
+            hidden={activeSection !== 'about'}
           >
-            <h2 className="settings-section-heading">关于</h2>
+            <h2 className="settings-section-heading">关于 <span className="eyebrow">// ABOUT</span></h2>
             <div className="settings-card">
               <div className="settings-row">
                 <div className="settings-row-text">
