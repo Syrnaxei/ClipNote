@@ -1,3 +1,4 @@
+import Brand from './components/Brand';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
 import Header from './components/Header';
@@ -58,17 +59,28 @@ function KeyGate({ onAuthed }: { onAuthed: () => void }) {
   return (
     <div className="key-gate">
       <form className="key-gate-card" onSubmit={submit}>
-        <h1>ClipNote</h1>
-        <p>请输入 API Key 以访问剪切板</p>
-        <input
-          type="password"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          placeholder="API Key"
-          autoFocus
-        />
-        {error && <div className="key-gate-error">{error}</div>}
-        <button type="submit" disabled={!key.trim()}>进入</button>
+        <div className="gate-identity">
+          <Brand />
+          <div className="gate-caption">剪记 <span>跨设备文本同步</span></div>
+        </div>
+        <div className="gate-access">
+          <span className="eyebrow">// ACCESS</span>
+          <h1>连接剪切板</h1>
+          <label htmlFor="access-key">API Key</label>
+          <input
+            type="password"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            id="access-key"
+            autoComplete="current-password"
+            placeholder="请输入服务端密钥"
+            autoFocus
+          />
+          {error && <div className="key-gate-error">{error}</div>}
+          <button type="submit" disabled={!key.trim()}>
+            <span>进入</span>
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -471,6 +483,7 @@ function App() {
     <div className="app">
       <SelectionToolbar plugins={toolbarPlugins} onNotice={showNotice} />
       <Header
+        connected={connected}
         sidebarOpen={sidebarOpen}
         showSidebarToggle={view === 'main'}
         onToggleSidebar={() => setSidebarOpen((v) => !v)}

@@ -253,7 +253,7 @@
 
 .add-button:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   background-color: var(--accent-soft);
 }
 

@@ -1,5 +1,5 @@
 /**
- * 动效语言「纸张余韵」的运行时部分。
+ * 动效语言「阻尼减速」的运行时部分。
  *
  * 时长与 CSS 里的 `--dur-*` 变量保持一致；JS 只在需要等待动画结束再改状态时
  * 使用它们（退场、列表进出、视图切换）。系统开启「减少动态效果」时统一返回 0，
@@ -28,7 +28,7 @@ export const MOTION = {
 } as const;
 
 /** 列表让位与设置拖拽共用的缓动，与 CSS `--ease-shift` 保持一致。 */
-export const SHIFT_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+export const SHIFT_EASE = 'cubic-bezier(0.35, 0, 0.25, 1)';
 
 /** 滚到最新一条的距离 → 时长：近处快、远处慢，但不超过 420ms。 */
 export function scrollToLatestDuration(distance: number): number {
@@ -36,7 +36,7 @@ export function scrollToLatestDuration(distance: number): number {
 }
 
 /**
- * 「纸张余韵」主缓动 `cubic-bezier(0.22, 0.68, 0.32, 1)` 的 JS 版本。
+ * 「阻尼减速」主缓动 `cubic-bezier(0.22, 1, 0.36, 1)` 的 JS 版本。
  *
  * 给 rAF 补间的滚动用（`scrollTo({ behavior: 'smooth' })` 用的是浏览器的曲线，
  * 和这套动态语言对不上）。先用二分由 x 反解曲线参数 t，再求 y。
@@ -52,10 +52,10 @@ export function easePaper(x: number): number {
   let hi = 1;
   for (let i = 0; i < 20; i += 1) {
     const mid = (lo + hi) / 2;
-    if (curve(mid, 0.22, 0.32) < x) lo = mid;
+    if (curve(mid, 0.22, 0.36) < x) lo = mid;
     else hi = mid;
   }
-  return curve((lo + hi) / 2, 0.68, 1);
+  return curve((lo + hi) / 2, 1, 1);
 }
 
 /** 系统是否要求减少动态效果。 */

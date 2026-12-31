@@ -1,6 +1,8 @@
+import Brand from './Brand';
 import './Header.css';
 
 interface HeaderProps {
+  connected: boolean;
   sidebarOpen: boolean;
   showSidebarToggle: boolean;
   onToggleSidebar: () => void;
@@ -11,6 +13,7 @@ interface HeaderProps {
 }
 
 function Header({
+  connected,
   sidebarOpen,
   showSidebarToggle,
   onToggleSidebar,
@@ -35,20 +38,12 @@ function Header({
             </svg>
           </button>
         )}
+        <Brand />
       </div>
-
-      <div className="header-center">
-        <div className="logo">
-          <svg className="logo-icon" width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect className="logo-icon-badge" x="4" y="4" width="56" height="56" rx="14" />
-            <path d="M44 20 a16 16 0 1 0 0 24" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
-            <circle className="logo-icon-dot" cx="46" cy="32" r="4" />
-          </svg>
-          <span className="logo-text">ClipNote</span>
-        </div>
-      </div>
-
       <div className="header-right">
+        <span className={`sync-state ${connected ? 'online' : ''}`} role="status">
+          {connected ? '同步在线' : '连接中'}
+        </span>
         <button
           className={`header-icon-button ${pluginsOpen ? 'active' : ''}`}
           onClick={onTogglePlugins}

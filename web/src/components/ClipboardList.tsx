@@ -613,7 +613,7 @@ function ClipboardList({
           onClick={submitNewItem}
           disabled={clipboard === null || !newContent.trim()}
         >
-          添加
+          <span>添加</span>
         </button>
       </div>
 

@@ -60,7 +60,10 @@
   align-items: center;
   gap: 14px;
   padding: 12px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
+  border-left: 4px solid var(--accent);
+  max-width: calc(100vw - 24px);
+  overflow-wrap: anywhere;
   background-color: var(--surface-3);
   box-shadow: var(--whisper);
   z-index: 1100;
@@ -91,7 +94,7 @@
 .notice-action-button {
   border: none;
   background-color: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

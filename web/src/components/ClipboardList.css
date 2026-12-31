@@ -105,7 +105,7 @@
 }
 
 .header-copy-button.copied {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .header-actions {
@@ -178,7 +178,7 @@
 .menu-action.eye.active,
 .menu-action.eye:hover {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* NSFW 剪切板：条目正文默认打码；仅列表内容，编辑态与元信息不受影响 */
@@ -208,18 +208,18 @@
 .menu-action.pin:hover,
 .menu-action.pin.active {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .menu-action.delete:hover {
   background-color: var(--error);
-  color: var(--on-accent);
+  color: var(--on-error);
 }
 
 .add-item-button {
   align-self: flex-end;
   height: 46px;
-  padding: 0 20px;
+  padding: 0 32px;
   border: none;
   background-color: var(--accent);
   border-radius: var(--radius-btn);
@@ -307,7 +307,7 @@
 
 .add-item-input.expanded + .add-item-expand {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .add-item-expand:hover {
@@ -356,7 +356,7 @@ html.mobile .add-item-input {
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-ink);
   padding: 4px 10px;
   border-radius: 8px;
   transition: color 0.15s ease, background-color 0.15s ease;

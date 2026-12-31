@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" fill="none" stroke="#888" stroke-width=".85">
+  <defs>
+    <path id="ridge" d="M-50 200Q77 212 115 173T187 129C263 126 248 54 350 30S430 -4 520 -70"/>
+    <path id="basin" d="M-200 664Q-74 565 86 592T352 524C405 477 369 442 467 419S582 355 622 274S750 218 792 115T1130 -52"/>
+    <g id="layer">
+      <use href="#basin" stroke-width="1.6"/>
+      <use href="#basin" transform="translate(8 8)"/>
+      <use href="#basin" transform="translate(15 18)"/>
+      <use href="#basin" transform="translate(22 28)"/>
+    </g>
+    <g id="peak">
+      <use href="#ridge" stroke-width="1.6"/>
+      <use href="#ridge" transform="translate(8 10)"/>
+      <use href="#ridge" transform="translate(16 21)"/>
+      <use href="#ridge" transform="translate(26 32)"/>
+    </g>
+    <filter id="relief" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence baseFrequency=".006" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="94" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g filter="url(#relief)">
+    <use href="#peak" transform="translate(-64 -84)"/>
+    <use href="#peak" transform="translate(-32 -42)"/>
+    <use href="#peak"/>
+    <use href="#peak" transform="translate(36 44)"/>
+    <use href="#peak" transform="translate(66 94)"/>
+    <use href="#layer" transform="translate(-27 -46)"/>
+    <use href="#layer"/>
+    <use href="#layer" transform="translate(32 36)"/>
+    <use href="#layer" transform="translate(64 78)"/>
+    <use href="#layer" transform="translate(96 120)"/>
+    <use href="#layer" transform="translate(132 164)"/>
+    <use href="#layer" transform="translate(166 206)"/>
+    <use href="#layer" transform="translate(202 252)"/>
+    <use href="#layer" transform="translate(234 300)"/>
+    <use href="#layer" transform="translate(266 342)"/>
+    <use href="#layer" transform="translate(298 384)"/>
+    <use href="#layer" transform="translate(330 426)"/>
+    <use href="#layer" transform="translate(362 468)"/>
+  </g>
+</svg>

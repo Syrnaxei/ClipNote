@@ -115,12 +115,12 @@
 
 .action-button.delete:hover {
   background-color: var(--error);
-  color: var(--on-accent);
+  color: var(--on-error);
 }
 
 .action-button.shift.shifted {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .action-button.shift svg {
@@ -133,13 +133,13 @@
 
 .action-button.copy:hover {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .action-button.copy.copied,
 .action-button.copy.copied:hover {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .action-button.copy.copied svg {
@@ -159,7 +159,7 @@
 
 .action-button.plugin:hover {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 html.mobile .clipboard-item-content {

@@ -1,7 +1,20 @@
+@font-face {
+  font-family: 'Saira';
+  src: url('/fonts/Saira-var.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
+button, input, textarea {
+  font-family: inherit;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial,
-    sans-serif;
+  font-family: 'Saira', var(--font-text);
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -24,31 +37,33 @@ code {
 }
 
 :root {
-  --bg: #f5f4ed;
-  --surface: #faf9f5;
-  --surface-2: #e8e6dc;
-  --surface-3: #dedbc9;
-  --border: #e8e6dc;
-  --border-strong: #d1cfc5;
-  --text: #141413;
-  --text-2: #5e5d59;
-  --text-3: #87867f;
-  --accent: #c96442;
-  --accent-hover: #d97757;
-  --accent-soft: rgba(201, 100, 66, 0.09);
-  --on-accent: #faf9f5;
-  --error: #b53333;
-  --ring: #d1cfc5;
-  --focus: #3898ec;
-  --whisper: rgba(0, 0, 0, 0.05) 0px 4px 24px;
-  --radius-card: 12px;
-  --radius-btn: 12px;
-  --pin-mark: #c96442;
+  --font-text: 'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --bg: #efefef;
+  --surface: #fff;
+  --surface-2: #e6e6e6;
+  --surface-3: #d4d4d4;
+  --border: #d6d6d6;
+  --border-strong: #ababab;
+  --text: #141414;
+  --text-2: #484848;
+  --text-3: #646464;
+  --accent: #f2e200;
+  --accent-hover: #fffa00;
+  --accent-soft: #fff8aa;
+  --accent-ink: #664f00;
+  --on-accent: #111;
+  --error: #b52626;
+  --on-error: white;
+  --ring: #aaa;
+  --focus: #816900;
+  --whisper: 0 6px 20px rgb(0 0 0 / 6%);
+  --radius-card: 4px;
+  --radius-btn: 2px;
+  --pin-mark: #a98900;
+  --stripe: repeating-linear-gradient(-45deg, transparent 0 3px, #ffffff0a 3px 4px);
 
-  /* 动效语言「纸张余韵」 */
-  --ease-paper: cubic-bezier(0.22, 0.68, 0.32, 1);
-  /* 列表让位与设置拖拽共用同一条曲线 */
-  --ease-shift: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-shift: cubic-bezier(0.35, 0, 0.25, 1);
   --dur-fast: 140ms;
   --dur-base: 200ms;
   --dur-exit: 180ms;
@@ -62,34 +77,33 @@ code {
   --scrim: rgba(20, 20, 19, 0.3);
   --blur-scrim: 6px;
   --blur-float: 8px;
-  --glass: rgba(250, 249, 245, 0.72);
+  --glass: rgba(255, 255, 255, 0.9);
   --glass-border: rgba(20, 20, 19, 0.08);
 
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #141413;
-  --surface: #262624;
-  --surface-2: #30302e;
-  --surface-3: #3d3d3a;
-  --border: #30302e;
-  --border-strong: #4d4c48;
-  --text: #faf9f5;
-  --text-2: #b0aea5;
-  --text-3: #87867f;
-  --accent: #c96442;
-  --accent-hover: #d97757;
-  --accent-soft: rgba(217, 119, 87, 0.14);
-  --on-accent: #faf9f5;
-  --error: #d97757;
-  --ring: #4d4c48;
-  --whisper: rgba(0, 0, 0, 0.4) 0px 4px 24px;
-  --pin-mark: #d97757;
-
-  --scrim: rgba(0, 0, 0, 0.34);
-  --glass: rgba(38, 38, 36, 0.72);
-  --glass-border: rgba(250, 249, 245, 0.1);
+  --bg: #161616;
+  --surface: #232323;
+  --surface-2: #303030;
+  --surface-3: #484848;
+  --border: #393939;
+  --border-strong: #626262;
+  --text: #fafafa;
+  --text-2: #d2d2d2;
+  --text-3: #aaa;
+  --accent-soft: #464112;
+  --accent-ink: #fffa00;
+  --error: #ff8989;
+  --on-error: #161616;
+  --ring: #555;
+  --focus: #fffa00;
+  --whisper: 0 6px 20px rgb(0 0 0 / 22%);
+  --pin-mark: var(--accent);
+  --scrim: rgb(0 0 0 / 50%);
+  --glass: rgb(35 35 35 / 92%);
+  --glass-border: rgb(255 255 255 / 12%);
 
   color-scheme: dark;
 }
@@ -118,7 +132,7 @@ a:focus-visible,
   border-radius: 24px;
   background-color: var(--surface-3);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s var(--ease-shift);
 }
 
 .toggle-switch.on {
@@ -134,7 +148,7 @@ a:focus-visible,
   border-radius: 50%;
   background-color: var(--surface);
   box-shadow: 0 0 0 1px var(--ring);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s var(--ease-shift);
 }
 
 .toggle-switch.on .toggle-knob {
@@ -170,81 +184,160 @@ a:focus-visible,
   opacity: 1;
 }
 
-.key-gate {
-  display: flex;
+.brand, .eyebrow {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  height: 100vh;
-  background-color: var(--bg);
+  gap: .42em;
+  font-stretch: 125%;
+  line-height: 1.2;
+}
+
+.brand {
+  color: white;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -.035em;
+}
+
+.brand svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .14em;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.key-gate {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--bg) 72%, transparent), var(--bg) 65%), url('./terrain.svg') left center / cover;
 }
 
 .key-gate-card {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 48px 40px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  box-shadow: var(--whisper);
-  width: 340px;
-}
-
-.key-gate-card h1 {
-  margin: 0;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1.1;
-  text-align: center;
+  flex-wrap: wrap;
+  width: min(880px, 100%);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 12px 48px #0002;
+  background: var(--surface);
   color: var(--text);
 }
 
-.key-gate-card p {
-  margin: 0;
-  text-align: center;
-  color: var(--text-2);
-  font-size: 16px;
-  line-height: 1.6;
+.gate-identity, .gate-access {
+  flex: 1 1 330px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 62px) clamp(24px, 4vw, 50px);
 }
 
-.key-gate-card input {
-  padding: 12px 15px;
+.gate-identity {
+  color: white;
+  background: linear-gradient(150deg, #161616e6, #16161677), url('./terrain.svg') center / cover, #161616;
+  border-top: 5px solid var(--accent);
+}
+
+.gate-identity .brand {
+  font-size: clamp(28px, 5.2vw, 46px);
+}
+
+.gate-caption {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 14px;
+  letter-spacing: .15em;
+}
+
+.gate-caption span {
+  padding-left: 16px;
+  border-left: 1px solid #888;
+  color: #ccc;
+}
+
+.gate-access h1 {
+  margin: 6px 0 28px;
+  font-size: 30px;
+}
+
+.gate-access label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.gate-access input {
+  padding: 12px;
+  margin-top: 6px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-btn);
   background-color: var(--bg);
   color: var(--text);
   font-size: 16px;
-  transition: border-color 0.15s ease;
-}
-
-.key-gate-card input:focus {
-  outline: none;
-  border-color: var(--focus);
-}
-
-.key-gate-card button {
-  padding: 12px;
-  border: none;
-  border-radius: var(--radius-btn);
-  background-color: var(--accent);
-  color: var(--on-accent);
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.key-gate-card button:hover {
-  background-color: var(--accent-hover);
-}
-
-.key-gate-card button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .key-gate-error {
   color: var(--error);
+  margin-top: 8px;
   font-size: 14px;
-  text-align: center;
+}
+
+.gate-access button {
+  height: 48px;
+  margin-top: 24px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.gate-access button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.gate-access button, .add-item-button {
+  position: relative;
+  border-radius: 2px;
+  font-weight: 700;
+  transition: background-color .2s, border-radius .2s var(--ease-paper);
+}
+
+.gate-access button::before, .add-item-button::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 14px;
+  width: 10px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 30% 0, 30% 50%, 30% 100%, 0 100%);
+  transition: clip-path .2s var(--ease-paper), transform .2s var(--ease-paper);
+}
+
+:is(.gate-access button, .add-item-button):enabled:hover {
+  border-radius: 6px;
+  background-color: var(--accent-hover);
+}
+
+:is(.gate-access button, .add-item-button):enabled:hover::before {
+  clip-path: polygon(0 0, 0 0, 100% 50%, 0 100%, 0 100%);
+  transform: translateX(3px);
+}
+
+:is(.gate-access button, .add-item-button) span {
+  display: inline-block;
+  transition: transform .2s var(--ease-paper);
+}
+
+:is(.gate-access button, .add-item-button):enabled:hover span {
+  transform: translateX(7px);
 }

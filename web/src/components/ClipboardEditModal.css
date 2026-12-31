@@ -181,7 +181,7 @@ html.mobile .modal-card {
 .copy-button.copied {
   background-color: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .modal-hint-warning {

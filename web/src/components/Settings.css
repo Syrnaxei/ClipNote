@@ -91,7 +91,7 @@
 
 .settings-nav-item.active {
   background-color: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 500;
 }
 
@@ -192,7 +192,7 @@
 
 .connection-badge.online {
   background-color: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .connection-badge.online .connection-badge-dot {
@@ -222,7 +222,7 @@
 
 .logout-button:hover {
   background-color: var(--error);
-  color: var(--on-accent);
+  color: var(--on-error);
 }
 
 .pin-style-options {
@@ -309,7 +309,7 @@
 }
 
 .pin-style-option.selected .pin-style-name {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 500;
 }
 
