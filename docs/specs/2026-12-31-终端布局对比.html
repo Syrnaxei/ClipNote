@@ -166,8 +166,6 @@
   .motion .heading .sq { padding: 0; }
   .motion .heading .sq:hover { background: var(--yellow); }
   .motion .obscured p { filter: blur(9px); user-select: none; }
-  .motion .quiet { font-size: 12px; padding: 6px 10px; border: 1px solid #adb2b5; letter-spacing: 0; font-weight: 500; }
-  .motion .quiet[aria-pressed=true] { background: #24282c; color: white; }
   .motion .feed.reveal { animation: arrive .19s var(--stop); }
   .motion .heading h1.reveal { animation: arrive .16s var(--stop); }
   .motion .wave { transform-origin: 95px 70px; }
@@ -183,17 +181,28 @@
   @keyframes feed { to { transform: translateY(-80px); } }
   @keyframes readout { 35% { transform: scaleY(1.65); stroke: white; } }
   @keyframes light { 35% { fill: #ffffac; filter: drop-shadow(0 0 4px #fff500); } }
-  .motion.reduced *, .motion.reduced *::before { transition: none !important; animation: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .motion *, .motion *::before { transition: none !important; animation: none !important; }
   }
   .motion .rail > .display {
+    --travel: 320ms;
+    --rail-stop: cubic-bezier(.22,1,.36,1);
     flex: none;
     pointer-events: none;
-    transform-origin: center top;
-    transition: margin-bottom .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+    clip-path: polygon(-20% 0%, 120% 0%, 120% 112%, -20% 126%);
+    transition: margin-bottom var(--travel) var(--rail-stop), clip-path var(--travel) var(--rail-stop);
   }
-  .motion .rail.folded > .display { margin-bottom: -222px; transform: scale(.42); opacity: 0; }
+  .motion .rail > .display > * {
+    transition: translate var(--travel) var(--rail-stop), scale var(--travel) var(--rail-stop);
+  }
+  .motion .rail.folded > .display {
+    --travel: 240ms;
+    --rail-stop: cubic-bezier(.35,0,.25,1);
+    margin-bottom: -222px;
+    clip-path: polygon(-20% 0%, 120% 0%, 120% 0%, -20% 0%);
+  }
+  .motion .rail.folded > .display > :first-child { translate: 0 -80%; }
+  .motion .rail.folded > .display > :last-child { translate: 0 -18%; scale: .94; }
 </style>
 <link rel="stylesheet" href="纸带随记/pages.css">
 <script src="纸带随记/pages.js"></script>
@@ -329,20 +338,7 @@
     const find = css => main.querySelector(css);
     const all = css => [...main.querySelectorAll(css)];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const quiet = document.createElement('button');
-    quiet.className = 'quiet end';
-    quiet.textContent = '减少动效';
-    find('.logo').append(quiet);
-    const calm = () => reduced.matches || main.classList.contains('reduced');
-    const syncQuiet = () => {
-      quiet.disabled = reduced.matches;
-      quiet.setAttribute('aria-pressed', String(calm()));
-    };
-    quiet.onclick = () => {
-      main.classList.toggle('reduced');
-      syncQuiet();
-    };
-    syncQuiet();
+    const calm = () => reduced.matches;
     const rows = [
       entries.map(([time, device, value]) => [time, device, value.replaceAll('<br>', '\n')]),
       [['10:45','工作电脑','https://example.org/resources'],['12:15','手机','https://example.org/notes']],
@@ -484,8 +480,16 @@
       replay(machine,'working');
     };
     const rail = find('.rail');
+    let distance = 0, last = 0;
     rail.addEventListener('wheel', event => {
-      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.buttons ||
+          Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const { timeStamp, deltaMode, deltaY } = event;
+      if (timeStamp - last > 190 || distance * deltaY < 0) distance = 0;
+      last = timeStamp;
+      distance += deltaY * (deltaMode === 1 ? 32 : deltaMode === 2 ? innerHeight : 1);
+      if (Math.abs(distance) < 32) return;
+      distance = 0;
       const folded = event.deltaY > 0;
       if (folded === rail.classList.contains('folded')) return;
       rail.classList.toggle('folded', folded);
@@ -541,7 +545,6 @@
       resize();
       return;
     }
-    main.classList.remove('reduced');
     const [title,render,note] = views[Number(location.hash.slice(1))-1] || views[0];
     document.querySelector('nav').innerHTML = '<b>剪记　/　布局对比</b>'+views.map(([v],i)=>`<a class="${v===title?'active':''}" href="#${i+1}">${v}</a>`).join('');
     const toggle = document.createElement('button');

@@ -88,12 +88,24 @@
   @keyframes enter {from{opacity:0;transform:translateY(7px)}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   aside > .motif {
+    --travel: 320ms;
+    --rail-stop: cubic-bezier(.22,1,.36,1);
     flex: none;
     pointer-events: none;
-    transform-origin: center top;
-    transition: margin-bottom .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+    clip-path: polygon(-20% 0%, 120% 0%, 120% 112%, -20% 126%);
+    transition: margin-bottom var(--travel) var(--rail-stop), clip-path var(--travel) var(--rail-stop);
   }
-  aside.folded > .motif { margin-bottom: -163px; transform: scale(.42); opacity: 0; }
+  aside > .motif > * {
+    transition: translate var(--travel) var(--rail-stop), scale var(--travel) var(--rail-stop);
+  }
+  aside.folded > .motif {
+    --travel: 240ms;
+    --rail-stop: cubic-bezier(.35,0,.25,1);
+    margin-bottom: -163px;
+    clip-path: polygon(-20% 0%, 120% 0%, 120% 0%, -20% 0%);
+  }
+  aside.folded > .motif > :first-child { translate: 0 -80%; }
+  aside.folded > .motif > :last-child { translate: 0 -18%; scale: .94; }
 </style>
 <aside>
   <div class="row">
@@ -142,8 +154,16 @@
 <div id="toast" role="status" hidden></div>
 <script>
   const rail = document.querySelector('aside');
+  let distance = 0, last = 0;
   rail.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.buttons ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const { timeStamp, deltaMode, deltaY } = event;
+    if (timeStamp - last > 190 || distance * deltaY < 0) distance = 0;
+    last = timeStamp;
+    distance += deltaY * (deltaMode === 1 ? 32 : deltaMode === 2 ? innerHeight : 1);
+    if (Math.abs(distance) < 32) return;
+    distance = 0;
     const folded = event.deltaY > 0;
     if (folded === rail.classList.contains('folded')) return;
     if (!folded && rail.querySelector('.library').scrollTop > 0) return;
