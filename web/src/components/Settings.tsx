@@ -565,13 +565,14 @@ function Settings({
               </div>
             </div>
             <footer className="about-signature">
+              Created by
               <img
                 src={`/casnex-mark-${theme === 'dark' ? 'white' : 'black'}.svg`}
                 alt=""
-                width="24"
-                height="24"
+                width="14"
+                height="14"
               />
-              <span>Created by <strong>CASNEX</strong> with 💗</span>
+              <strong>CASNEX</strong> with love.
             </footer>
           </section>
         </div>

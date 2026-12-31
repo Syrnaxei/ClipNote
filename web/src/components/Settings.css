@@ -384,9 +384,10 @@
 }
 
 .about-signature {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
   margin-top: 36px;
   color: var(--text-3);
   font-size: 13px;
