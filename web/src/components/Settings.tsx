@@ -547,6 +547,15 @@ function Settings({
                 <span className="about-version">v{APP_VERSION}</span>
               </div>
               <div className="settings-row">
+                <span className="settings-row-label">组织</span>
+                <img
+                  src={`/casnex-lockup-blockUpper-${theme === 'dark' ? 'white' : 'black'}.svg`}
+                  alt="CASNEX"
+                  width="126"
+                  height="28"
+                />
+              </div>
+              <div className="settings-row">
                 <div className="settings-row-text">
                   <span className="settings-row-label">项目地址</span>
                   <span className="settings-row-desc">在 GitHub 上查看源码与更新</span>
