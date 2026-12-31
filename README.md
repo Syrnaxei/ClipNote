@@ -1,84 +1,41 @@
-<h1 align="center">ClipNote</h1>
+<h1 align="center">ClipNote · 剪记</h1>
+
+<p align="center">自部署的个人纯文本剪切板，在手机和电脑之间实时同步。</p>
 
 <p align="center">
-  剪记 -- 随时随地记录重要信息
-</p>
-
-<p align="center">
-  <a href="#部署">部署</a> ·
   <a href="#核心功能">核心功能</a> ·
-  <a href="docs/SPEC.md">项目说明书</a>
+  <a href="#部署">部署</a> ·
+  <a href="#设备接入">设备接入</a> ·
+  <a href="#插件系统">插件系统</a> ·
+  <a href="#本地开发">本地开发</a>
 </p>
 
 <p align="center">
   <img src="assets/ClipNote-mainpic.png" alt="ClipNote" width="720" />
 </p>
 
----
+在手机上用快捷指令发送一段文字，电脑上打开的 ClipNote 就会显示新条目。点一下「复制」，就能把它粘贴到正在写的文档里。你也可以直接在浏览器中输入文字，或用脚本调用 API 写入。
 
-## 简介
-
-ClipNote 让你在任意设备（桌面脚本、iOS 快捷指令、浏览器）上把一段文本存入剪贴板，其余所有设备**实时**看到最新内容，并可一键复制回本地。它面向个人跨设备文本流转场景，开箱即用、零运维。
-
-> 原名 ClipVault，2026-10 更名为 ClipNote。旧数据（数据库文件、Docker 卷、浏览器设置）在升级时自动迁移，详见 [docs/DEPLOY.md](docs/DEPLOY.md) 第 7 节。
+ClipNote 面向单用户，所有设备共用一个 API Key。只同步主动添加的纯文本，不会自动读取系统剪贴板，也不存储图片或文件。
 
 ## 核心功能
 
-- **多剪贴板**：像文件夹一样管理多个剪贴板。
-- **实时同步**：多设备同步，断线自动重连并补齐期间缺失的数据。
-- **条目管理**：新增、编辑、删除、复制，并可手动「检查重复」（按内容哈希分组）。
-- **设备来源标记**：每条记录标注来源设备（iPhone / iPad / Mac / PC / Web），设备名可自定义。
-- **插件扩展**：通过 `.CVT` 文字处理插件对剪贴板内容做自动化加工，处理结果可预览、可撤销。
-- **安全鉴权**：所有接口与实时连接均需 API Key 校验，保障私有部署的数据安全。
-
-## APPLE 设备接入
-
-在 Web 端输入 API Key 即可直接使用。桌面脚本与 iOS 快捷指令通过标准 HTTP 接口写入文本，携带 `Authorization: Bearer <API_KEY>` 请求头即可，剪贴板 UUID 在 Web 端「编辑剪贴板」弹窗中查看。
-
-iOS / iPadOS / macOS 用户可直接获取快捷指令，一键把剪切板内容写入 ClipNote：
-
-<a href="https://www.icloud.com/shortcuts/99a3eb2586d04c1e9283fe5273534bc4">
-  <img src="assets/badge-dark.svg" alt="获取 Apple 快捷指令" height="36" />
-</a>
-
-完整 REST 端点、WebSocket 事件与错误码见 [docs/SPEC.md](docs/SPEC.md)。
-
-## 插件系统
-
-本项目的核心卖点，插件是 `.CVT` 纯文本文件，包含一段元数据与一个处理函数，经「插件管理」界面导入后存储在服务器，供所有设备共享。插件在浏览器沙箱中安全执行，处理结果提供「原文 / 结果」预览并支持单步撤销，同一时间启用一个插件。
-
-规范详见 [docs/PLUGINS.md](docs/PLUGINS.md)，示例插件见 [extensions/](extensions/)。
+- **分类整理**　按用途新建剪切板，按名称搜索或手动置顶。条目可以编辑、转移、删除，也可以用「检查重复」找出同一剪切板中内容相同的条目。
+- **跨设备同步**　WebSocket 实时推送变更，断线重连后自动刷新数据。设置设备名称后，可以在条目上看到来源。
+- **临时草稿**　每个剪切板分别保留未发送的输入。切换剪切板、设置或插件页面后可以继续写，刷新页面会清空草稿。
+- **桌面与移动操作**　桌面端按 `Enter` 添加，`Shift + Enter` 换行。移动端长按条目打开操作面板。可在「设置 → 条目操作」调整按钮顺序和可见性。
+- **内容遮挡**　标记为 NSFW 的剪切板默认模糊列表正文。点击眼睛图标可临时查看，切换剪切板后恢复模糊。编辑时和 API 返回的内容仍是明文。
+- **插件扩展**　用 [`.CVT` 插件](#插件系统)处理整条文本，或给桌面端的文本选择工具栏添加操作。
 
 ## 部署
 
-前置要求：Docker Engine 20.10+（使用 docker compose 方式还需 Docker Compose v2）。
+一个容器同时提供 Web 界面、REST API 和 WebSocket。SQLite 数据库保存在容器内的 `/data/clipnote.db`，请将 `/data` 挂载到持久卷。
 
-已发布的多架构镜像（`linux/amd64` + `linux/arm64`）托管于 GHCR：
+以下三种方式任选其一。预构建镜像支持 `linux/amd64` 和 `linux/arm64`。`latest` 对应最新发布版，当前分支尚未发布的功能需要从源码构建。
 
-```
-ghcr.io/syrnaxei/clipnote
-```
+### Docker Compose（推荐）
 
-tag 规则：`latest`（最新发布）、`1.5`（主.次版本）、`1.5.0`（精确版本）。
-
-### 方式一：docker run
-
-```bash
-docker run -d --name clipnote \
-  -p 31291:3000 \
-  -e API_KEY=$(openssl rand -hex 32) \
-  -v clipnote-data:/data \
-  --restart unless-stopped \
-  ghcr.io/syrnaxei/clipnote:latest
-```
-
-- `-e API_KEY=...`：API 鉴权 Key，**请换成你自己的强随机值**（`openssl rand -hex 32` 生成），登录 Web 端时输入。
-- `-p 31291:3000`：对外端口。
-- `-v clipnote-data:/data`：数据卷，所有剪贴板数据存在这里。
-
-### 方式二：docker compose（推荐，便于维护升级）
-
-新建一个目录，放入 `docker-compose.yml`：
+准备 Docker Engine 20.10+、Docker Compose v2 和 OpenSSL。在空目录中创建 `compose.yaml`。
 
 ```yaml
 services:
@@ -96,78 +53,109 @@ volumes:
   clipnote-data:
 ```
 
-同目录生成 `.env` 并启动：
+首次部署时，在同一目录生成密钥并启动服务。已有 `.env` 时请沿用其中的 `API_KEY`，跳过生成步骤。
 
 ```bash
-echo "API_KEY=$(openssl rand -hex 32)" > .env
+(umask 077 && echo "API_KEY=$(openssl rand -hex 32)" > .env)
 docker compose up -d
-#填写环境变量的API_KEY、创建 .env 二者选其一即可，环境变量优先。
 ```
 
-之后升级只需：
+升级时在原目录执行 `docker compose pull && docker compose up -d`，保留原来的 `.env` 和数据卷。
+
+### `docker run`
+
+在空目录中执行以下命令。已有 `.env` 时跳过第一行。
 
 ```bash
-docker compose pull && docker compose up -d
-# 数据在 clipnote-data 卷中，升级不受影响
+(umask 077 && echo "API_KEY=$(openssl rand -hex 32)" > .env)
+docker run -d --name clipnote \
+  -p 31291:3000 \
+  --env-file .env \
+  -v clipnote-data:/data \
+  --restart unless-stopped \
+  ghcr.io/syrnaxei/clipnote:latest
 ```
 
-### 方式三：从源码构建
+### 从源码构建
+
+在仓库根目录使用 [Dockerfile](Dockerfile) 构建本地镜像。若要运行特定分支的代码，请在构建前切换到对应分支。
 
 ```bash
 git clone https://github.com/Syrnaxei/ClipNote.git clipnote
 cd clipnote
-bash scripts/build.sh     # 组装 docker/ 部署目录（构建上下文）
-cd docker
-cp .env.example .env      # 编辑 .env，设置强随机 API_KEY
-docker compose up -d --build
-# 中国大陆服务器使用专用版（走国内镜像源）：
-# docker compose -f docker-compose.cn.yml up -d --build
+docker build -t clipnote:local .
 ```
 
-> Windows 独立窗口运行 build.sh 时，脚本执行完毕会保持窗口打开，按 Ctrl+C 退出即可。
+构建完成后，按上面的 `docker run` 步骤生成密钥并启动，将命令最后一行的 `ghcr.io/syrnaxei/clipnote:latest` 换成 `clipnote:local`。
 
-### 验证
+如需使用中国大陆镜像源，可在构建时通过 `--build-arg NODE_IMAGE=...` 和 `--build-arg NPM_REGISTRY=...` 指定基础镜像和 npm 源，取值参考[国内版 Compose 配置](docker/docker-compose.cn.yml)。
 
-浏览器打开 `http://<服务器IP>:31291`，输入 API Key 即可使用。命令行验证：
+### 首次连接
+
+1. 在部署机器上打开 `http://localhost:31291`，同一局域网内的其他设备访问 `http://<服务器IP>:31291`。
+2. 输入 `.env` 中 `API_KEY=` 后面的值，点击「新建剪切板」，添加一段文字。
+3. 在另一台设备上用同一密钥连接，打开该剪切板，确认能看到并复制这段文字。
+
+> 示例端口默认对外开放，HTTP 会明文传输密钥和正文。请限制端口访问范围，跨公网使用前配置 HTTPS。浏览器会在本地保存密钥，请只在可信设备上连接。
+
+备份、恢复和 HTTPS 配置见[部署指南](docs/DEPLOY.md)。从 ClipVault 升级时，**旧 Docker 卷中的数据需要手动迁移**。按指南第 7 节搬迁后，服务启动时会自动重命名旧数据库文件。
+
+## 设备接入
+
+打开目标剪切板，点击右上角「信息」，在「剪切板信息」中复制 UUID。脚本和快捷指令都用这个 UUID 指定写入位置。修改 UUID 后，记得同步更新这些客户端。
+
+### Apple 快捷指令
+
+在 iOS、iPadOS 或 macOS 上获取快捷指令，配置服务地址、API Key 和剪切板 UUID，即可把系统剪贴板中的文本发送到 ClipNote。
+
+<a href="https://www.icloud.com/shortcuts/99a3eb2586d04c1e9283fe5273534bc4">
+  <img src="assets/badge-dark.svg" alt="获取 Apple 快捷指令" height="36" />
+</a>
+
+### 脚本写入
+
+在终端中设置环境变量 `API_KEY`，把下方的 `<剪切板UUID>` 替换为刚才复制的值。示例在部署机器上运行，远程调用时请替换服务地址。
 
 ```bash
-curl -H "Authorization: Bearer <你的API_KEY>" http://localhost:31291/api/clipboards
+curl -fsS http://localhost:31291/api/items \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"clipboard_uuid":"<剪切板UUID>","content":"来自终端的第一条消息","device":"工作电脑","device_type":"PC"}'
 ```
 
-> - GHCR 在中国大陆直连不稳定，拉取失败时可配置 Docker 代理或改用方式三（中国版 compose）。
-> - 数据备份、恢复、HTTPS/域名接入与从旧版迁移，见 [docs/DEPLOY.md](docs/DEPLOY.md)。
+`POST /api/items` 每次追加一条文本，成功时返回 `201` 和新条目。`device` 和 `device_type` 均可省略。更多接口和 WebSocket 事件见[项目说明书](docs/SPEC.md)。
 
-## 技术架构
+## 插件系统
 
-采用单容器架构：Node.js 服务（Express 5）自持静态文件托管（SPA）+ `/api` + `/ws`，数据落 SQLite（WAL 模式），通过 Docker Compose 多阶段构建一键部署。可选叠加 Caddy 反代扩展位以接入 HTTPS/域名（见 docs/DEPLOY.md）。
+在「插件管理」中导入 `.CVT` 文件并手动启用。插件保存在服务器上，所有设备共享，在触发操作的浏览器中运行。
 
-```
- 桌面端脚本 ────────►  app (Node.js, 单容器)
- iOS 快捷指令 ──────►  :3000  Express + ws + better-sqlite3
- 浏览器 ◄──────────►  静态文件（SPA）   │
-                                     SQLite 卷（WAL 模式）
-```
+| 插件类型 | 使用方式 | 启用规则 |
+| --- | --- | --- |
+| 文本处理 | 点击条目的插件按钮，对比原文和结果，确认后覆盖原文。可在提示中撤销一次 | 最多启用一个 |
+| 文本选择工具栏 | 桌面端选中一段正文，点击匹配的插件按钮执行操作，例如用选中的 ISBN 搜书。返回值仅用于提示，不覆盖条目 | 可同时启用多个 |
 
-| 层 | 技术 |
-|----|------|
-| Server | Node.js 22 + TypeScript + Express 5 + ws + better-sqlite3 + zod + compression |
-| Web | React 19 + Vite + TypeScript（构建产物由 server 托管） |
-| 部署 | Docker 多阶段构建，单容器，镜像发布至 GHCR |
-| 可选反代 | Caddy 扩展位（`docker-compose.proxy.yml`，HTTPS/域名接入） |
+两类插件都在 Web Worker 中运行，超时 3 秒后终止。工具栏插件通过能力桥请求打开网页、复制文本、读写插件私有存储或发送系统通知。**Worker 仍可访问网络**，请只导入可信来源的插件。
 
-本地开发一键启动前后端环境：
+[插件规范](docs/PLUGINS.md)第 3.3 节和第 4.4 节分别提供了两类插件的完整示例。
+
+## 本地开发
+
+推荐使用 Node.js 22（至少 22.12）或 24 和 npm。在仓库根目录将 `.env.example` 复制为 `.env`，将 `API_KEY` 改为自己的开发密钥，再运行以下命令。
 
 ```bash
-./scripts/dev.sh   # 详见 docs/DEV.md
+bash scripts/dev.sh
 ```
+
+脚本会安装缺失的依赖并启动前后端。打开 `http://localhost:5173`，Vite 会将 `/api` 和 `/ws` 代理到本机的 `3000` 端口。按 `Ctrl+C` 停止服务。
+
+| 模块 | 技术栈 | 验证命令（在仓库根目录执行） |
+| --- | --- | --- |
+| Web | React 19、Vite 7、TypeScript | `(cd web && npm test && npx tsc -b)` |
+| Server | Node.js、Express 5、ws、better-sqlite3（WAL）、Zod | `npm run typecheck --prefix server` |
 
 ## 文档
 
-- [docs/SPEC.md](docs/SPEC.md) — 项目说明书（架构 / 数据模型 / API / 决策记录）
-- [docs/DEPLOY.md](docs/DEPLOY.md) — 部署、备份、升级与迁移
-- [docs/PLUGINS.md](docs/PLUGINS.md) — 插件规范（.CVT）
-- [docs/DEV.md](docs/DEV.md) — 本地开发指南
-- [docs/DESIGN.md](docs/DESIGN.md) — 前端设计系统
+[项目说明书](docs/SPEC.md) · [部署指南](docs/DEPLOY.md) · [插件规范](docs/PLUGINS.md) · [开发指南](docs/DEV.md) · [界面设计](docs/DESIGN.md)
 
 ## License
 
