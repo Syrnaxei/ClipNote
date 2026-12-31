@@ -1,0 +1,42 @@
+dialog.edit-mode {
+  margin: auto;
+  color: var(--text);
+}
+
+dialog.edit-mode::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(var(--blur-scrim));
+}
+
+.edit-input {
+  width: 100%;
+  display: block;
+  min-height: min(176px, 30dvh);
+  max-height: 45dvh;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  font: 15px/1.6 var(--font-text);
+  background: var(--surface);
+  color: var(--text);
+  resize: none;
+}
+
+.edit-input:focus {
+  border-color: var(--text);
+  outline: none;
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.edit-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.edit-meta span:last-child { flex: none; }
+html.mobile .edit-input { font-size: 16px; }
+html.mobile .edit-mode .modal-actions { margin-top: 12px; }

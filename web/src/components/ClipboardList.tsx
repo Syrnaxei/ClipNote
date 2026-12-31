@@ -51,7 +51,7 @@ interface ClipboardListProps {
   onTyping: () => void;
   onAddItem: (content: string) => Promise<boolean>;
   onDeleteItem: (id: number) => void;
-  onEditItem: (id: number, newContent: string) => void;
+  onEditItem: (id: number, newContent: string) => Promise<void>;
   onMoveItem: (id: number, targetClipboardId: number) => Promise<void>;
   onCopyItem: (content: string) => Promise<boolean>;
   onPluginApply: (item: ClipboardItem, result: string, pluginName: string) => Promise<void>;

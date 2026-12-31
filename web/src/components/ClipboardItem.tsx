@@ -1,3 +1,4 @@
+import ItemEditor from './ItemEditor';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Clipboard, ClipboardItem } from '../types';
 import { DEVICE_TYPES } from '../types';
@@ -67,7 +68,7 @@ interface ClipboardItemProps {
   itemActions: ItemActionSetting;
   clipboards: Clipboard[];
   onDelete: (id: number) => void;
-  onEdit: (id: number, newContent: string) => void;
+  onEdit: (id: number, newContent: string) => Promise<void>;
   onCopy: (content: string) => Promise<boolean>;
   onPlugin: (item: ClipboardItem) => void;
   onMove: (id: number, targetClipboardId: number) => Promise<void>;
@@ -86,7 +87,6 @@ function ClipboardItem({
   onMove,
 }: ClipboardItemProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState(item.content);
   const [copied, setCopied] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
@@ -97,7 +97,6 @@ function ClipboardItem({
   const shiftedRef = useRef(false);
   const textRef = useRef<HTMLSpanElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const editInputRef = useRef<HTMLTextAreaElement>(null);
   const copyTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(copyTimerRef.current), []);
@@ -131,7 +130,7 @@ function ClipboardItem({
     observer.observe(textEl);
     observer.observe(actionsEl);
     return () => observer.disconnect();
-  }, [item.content]);
+  }, [item.content, isEditing]);
 
   useLayoutEffect(() => {
     shiftedRef.current = shifted;
@@ -168,35 +167,7 @@ function ClipboardItem({
       }
     : undefined;
 
-  useEffect(() => {
-    const el = editInputRef.current;
-    if (!el) return;
-    const prev = el.style.height;
-    const prevPx = parseFloat(prev);
-    el.style.transition = 'none';
-    el.style.height = 'auto';
-    const target = Math.min(el.scrollHeight + 2, 320);
-    el.style.height = prev;
-    void el.offsetHeight;
-    el.style.transition = '';
-    if (target === prevPx) return;
-    el.style.height = `${target}px`;
-  }, [editContent, isEditing]);
-
-  const handleEdit = () => {
-    setIsEditing(true);
-    setEditContent(item.content);
-  };
-
-  const handleSave = async () => {
-    await onEdit(item.id, editContent);
-    setIsEditing(false);
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
-    setEditContent(item.content);
-  };
+  const handleEdit = () => setIsEditing(true);
 
   const doCopy = async () => {
     if (await onCopy(item.content)) {
@@ -279,29 +250,15 @@ function ClipboardItem({
 
   return (
     <div className={`clipboard-item-content ${duplicate ? 'duplicate' : ''}`}>
-      {isEditing ? (
-        <div className="edit-mode">
-          <textarea
-            ref={editInputRef}
-            value={editContent}
-            onChange={(e) => setEditContent(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSave();
-              }
-              if (e.key === 'Escape') handleCancel();
-            }}
-            className="edit-input"
-            rows={1}
-            autoFocus
-          />
-          <div className="edit-actions">
-            <button onClick={handleSave} className="save-button">保存</button>
-            <button onClick={handleCancel} className="cancel-button">取消</button>
-          </div>
-        </div>
-      ) : (
+      {isEditing && (
+        <ItemEditor
+          item={item}
+          inline={isMobile}
+          onSave={onEdit}
+          onClose={() => setIsEditing(false)}
+        />
+      )}
+      {(!isEditing || !isMobile) && (
         <div ref={viewRef} className="view-mode" {...pressHandlers}>
           <div className="item-body">
             <span
