@@ -5,7 +5,7 @@
   line-height: 1.5;
   word-break: break-word;
   background-color: var(--surface-2);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   padding: 8px 12px;
 }
 

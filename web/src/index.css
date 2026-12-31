@@ -341,3 +341,24 @@ a:focus-visible,
 :is(.gate-access button, .add-item-button):enabled:hover span {
   transform: translateX(7px);
 }
+
+html.mobile .toggle-switch::after {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+}
+
+html.mobile :is(.settings-back, .plugins-back, .plugins-import-button, .plugins-delete-button,
+  .device-edit-button, .device-save-button, .popconfirm-confirm, .popconfirm-cancel,
+  .save-button, .cancel-button, .logout-button, .about-link) {
+  min-height: 44px;
+}
+
+html.mobile :is(.copy-button, .plugins-copy-button) {
+  width: 44px;
+  height: 44px;
+}
+
+html.mobile :is(input, textarea) {
+  font-size: 16px;
+}

@@ -60,11 +60,11 @@ function computePosition(
   if (!text.trim()) return null;
 
   const url = extractUrl(text);
-  const toolbarHeight = 36;
+  const toolbarHeight = 45;
   const gap = 8;
   const left = Math.min(
     Math.max(rect.left + rect.width / 2 - toolbarWidth / 2, 8),
-    window.innerWidth - toolbarWidth - 8,
+    Math.max(8, window.innerWidth - toolbarWidth - 8),
   );
   const below = rect.bottom + gap;
   const above = rect.top - gap - toolbarHeight;
@@ -110,7 +110,7 @@ function SelectionToolbar({ plugins, onNotice }: SelectionToolbarProps) {
         const cur = window.getSelection();
         if (!cur || !selectionInItemBody(cur) || cur.toString() !== selText) return;
         const labels = ['复制文本', ...(extractUrl(selText) ? ['跳转到网页'] : []), ...matched.map((p) => p.buttonName)];
-        const width = labels.reduce((sum, label) => sum + estimateButtonWidth(label), 0);
+        const width = labels.reduce((sum, label) => sum + estimateButtonWidth(label), 22);
         const pos = computePosition(cur, width);
         if (pos) setState({ ...pos, matched });
       }, SHOW_DELAY_MS);
@@ -127,7 +127,10 @@ function SelectionToolbar({ plugins, onNotice }: SelectionToolbarProps) {
       if (sel && selectionInItemBody(sel)) scheduleShow();
       else hide();
     };
-    const onScroll = () => hide();
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.matches('.selection-toolbar')) return;
+      hide();
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') hide();
     };

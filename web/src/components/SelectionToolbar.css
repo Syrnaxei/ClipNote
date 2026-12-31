@@ -1,9 +1,11 @@
 .selection-toolbar {
   position: fixed;
   z-index: 1000;
-  background: var(--surface-2);
+  background: var(--stripe), #1b1b1b;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   padding: 6px 10px;
   box-shadow: var(--whisper);
   display: flex;
@@ -26,14 +28,15 @@
   background: none;
   border: none;
   padding: 8px 8px;
-  color: var(--text);
+  color: white;
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
-  border-radius: 6px;
+  border-radius: var(--radius-card);
 }
 
 .selection-toolbar-button:hover {
-  background: var(--surface-3);
+  background: var(--accent);
+  color: var(--on-accent);
 }

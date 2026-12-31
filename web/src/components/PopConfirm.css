@@ -10,6 +10,8 @@
   position: fixed;
   z-index: 1000;
   min-width: 190px;
+  max-width: min(360px, calc(100vw - 16px));
+  overflow-wrap: anywhere;
   padding: 14px;
   background-color: var(--surface);
   border: 1px solid var(--border-strong);
@@ -54,13 +56,13 @@
 .popconfirm-cancel {
   padding: 6px 14px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--surface-2);
   color: var(--text-2);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) var(--ease-paper);
 }
 
 .popconfirm-cancel:hover {
@@ -70,13 +72,13 @@
 .popconfirm-confirm {
   padding: 6px 14px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--error);
   color: var(--on-error);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: filter var(--dur-fast) var(--ease-paper);
 }
 
 .popconfirm-confirm:hover {

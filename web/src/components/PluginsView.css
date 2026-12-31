@@ -7,7 +7,7 @@
 }
 
 .plugins-container {
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -21,12 +21,12 @@ html.mobile .plugins {
   gap: 6px;
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background-color: var(--surface);
-  color: var(--text-2);
+  border-radius: var(--radius-card);
+  background: var(--stripe), #242424;
+  color: white;
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-paper), color var(--dur-fast) var(--ease-paper);
 }
 
 .plugins-back:hover {
@@ -40,6 +40,8 @@ html.mobile .plugins {
   justify-content: space-between;
   gap: 16px;
   margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .plugins-title {
@@ -62,13 +64,13 @@ html.mobile .plugins {
   gap: 7px;
   padding: 9px 16px 9px 13px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--accent);
   color: var(--on-accent);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-paper);
   flex-shrink: 0;
 }
 
@@ -85,7 +87,7 @@ html.mobile .plugins {
   margin-top: 16px;
   padding: 10px 16px;
   border: 1px solid var(--error);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--accent-soft);
   color: var(--error);
   font-size: 14px;
@@ -94,7 +96,7 @@ html.mobile .plugins {
 
 .plugins-layout {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: minmax(280px, 34%) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   margin-top: 24px;
@@ -102,7 +104,7 @@ html.mobile .plugins {
 
 @media (max-width: 800px) {
   .plugins-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -142,7 +144,7 @@ html.mobile .plugins {
   gap: 8px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background-color: var(--surface);
 }
 
@@ -173,11 +175,11 @@ html.mobile .plugins {
   gap: 5px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background-color: var(--bg);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-paper), box-shadow var(--dur-fast) var(--ease-paper);
 }
 
 .plugins-master-item:hover {
@@ -187,7 +189,7 @@ html.mobile .plugins {
 .plugins-master-item.selected {
   background-color: var(--surface);
   border-color: var(--border-strong);
-  box-shadow: var(--whisper);
+  box-shadow: inset 4px 0 var(--accent), var(--whisper);
 }
 
 .plugins-master-name {
@@ -285,12 +287,12 @@ html.mobile .plugins {
   padding: 0;
   border: 1px solid transparent;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
   color: var(--text-3);
-  transition: opacity 0.2s ease, background-color 0.15s ease, color 0.15s ease;
+  transition: opacity 0.2s ease, background-color var(--dur-fast) var(--ease-paper), color var(--dur-fast) var(--ease-paper);
 }
 
 .plugins-title-group:hover .plugins-copy-button,
@@ -351,7 +353,7 @@ html.mobile .plugins {
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  transition: color 0.15s ease;
+  transition: color var(--dur-fast) var(--ease-paper);
 }
 
 .plugins-github-link:hover {
@@ -412,13 +414,13 @@ html.mobile .plugins {
 .plugins-delete-button {
   padding: 8px 18px;
   border: 1px solid var(--error);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: transparent;
   color: var(--error);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-paper), color var(--dur-fast) var(--ease-paper);
 }
 
 .plugins-delete-button:hover {
@@ -435,8 +437,8 @@ html.mobile .plugins {
   margin: 20px 0 0;
   padding: 18px 20px;
   border-radius: var(--radius-card);
-  background-color: #30302e;
-  color: #faf9f5;
+  background-color: #191919;
+  color: #fafafa;
   font-family: ui-monospace, Menlo, Consolas, 'Courier New', monospace;
   font-size: 13px;
   line-height: 1.6;
@@ -447,7 +449,9 @@ html.mobile .plugins {
 }
 
 .plugins-empty {
-  padding: 48px 20px;
+  padding: 72px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
   text-align: center;
   color: var(--text-3);
   font-size: 14px;
@@ -456,4 +460,39 @@ html.mobile .plugins {
 
 .plugins-empty p {
   margin: 0;
+}
+
+.plugins-layout:has(.plugins-master > .plugins-empty) {
+  display: block;
+}
+
+.plugins-master-item, .plugins-card {
+  overflow-wrap: anywhere;
+}
+
+.plugins-empty p:first-child {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 600px) {
+  .plugins-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .plugins-section-head, .plugins-detail-head, .plugins-author-line {
+    flex-wrap: wrap;
+  }
+
+  .plugins-card {
+    padding: 18px;
+  }
+
+  .plugins-copy-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

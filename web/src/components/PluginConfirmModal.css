@@ -12,7 +12,7 @@
 .plugin-confirm-error {
   padding: 12px 16px;
   border: 1px solid var(--error);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--error);
   font-size: 14px;
   line-height: 1.5;
@@ -48,7 +48,7 @@
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--bg);
   font-family: ui-monospace, Menlo, Consolas, 'Courier New', monospace;
   font-size: 13px;

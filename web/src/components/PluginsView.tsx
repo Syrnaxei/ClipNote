@@ -210,6 +210,7 @@ function PluginsView({ onBack }: PluginsViewProps) {
 
         <div className="plugins-head">
           <div>
+            <span className="eyebrow">// PLUGINS</span>
             <h1 className="plugins-title">插件管理</h1>
             <p className="plugins-sub">
               {loaded ? `${plugins.length} 个插件 · 按类型分区，启用后分别作用于条目与选区工具栏` : '加载中...'}
@@ -250,7 +251,7 @@ function PluginsView({ onBack }: PluginsViewProps) {
             {loaded && plugins.length === 0 ? (
               <div className="plugins-empty">
                 <p>还没有插件</p>
-                <p>点击右上角导入 .CVT 插件开始使用</p>
+                <p>导入 .CVT 文件，然后选择需要启用的插件</p>
               </div>
             ) : (
               PLUGIN_SECTIONS.map((section) => {
@@ -380,9 +381,9 @@ function PluginsView({ onBack }: PluginsViewProps) {
                 <pre className="plugins-code">{selected.code}</pre>
               </>
             ) : (
-              loaded && (
+              loaded && plugins.length > 0 && (
                 <div className="plugins-empty">
-                  <p>选择左侧插件查看详情</p>
+                  <p>选择插件查看详情</p>
                 </div>
               )
             )}

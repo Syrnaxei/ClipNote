@@ -321,6 +321,8 @@ function Settings({
           </svg>
           返回
         </button>
+        <h1>设置</h1>
+        <span className="eyebrow">// SETTINGS</span>
       </div>
 
       <div className="settings-body">
@@ -357,7 +359,7 @@ function Settings({
               <div className="settings-row">
                 <div className="settings-row-text">
                   <span className="settings-row-label">夜间模式</span>
-                  <span className="settings-row-desc">使用深色暖色调界面</span>
+                  <span className="settings-row-desc">使用炭黑背景与浅色文字</span>
                 </div>
                 <button
                   className={`toggle-switch ${theme === 'dark' ? 'on' : ''}`}

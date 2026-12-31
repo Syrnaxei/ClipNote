@@ -29,14 +29,16 @@
 }
 
 .modal-card {
-  width: 420px;
+  width: 448px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   max-width: calc(100vw - 48px);
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   box-shadow: var(--whisper);
   padding: 28px;
-  animation: card-in var(--dur-base) var(--ease-paper);
+  animation: card-in var(--dur-base) cubic-bezier(.16, 1, .3, 1);
 }
 
 html.mobile .modal-card {
@@ -51,7 +53,7 @@ html.mobile .modal-card {
 @keyframes card-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(8px) scale(0.95);
   }
 }
 
@@ -64,6 +66,8 @@ html.mobile .modal-card {
 
 .modal-title {
   margin: 0 0 20px;
+  padding-left: 12px;
+  border-left: 5px solid var(--accent);
   font-size: 20px;
   font-weight: 600;
   color: var(--text);
@@ -117,7 +121,7 @@ html.mobile .modal-card {
   background-color: var(--bg);
   color: var(--text);
   font-size: 15px;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--dur-fast) var(--ease-paper);
 }
 
 .modal-input:focus {
@@ -166,11 +170,11 @@ html.mobile .modal-card {
   height: 30px;
   flex-shrink: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background-color: var(--surface);
   color: var(--text-2);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) var(--ease-paper);
 }
 
 .copy-button:hover {
@@ -203,18 +207,20 @@ html.mobile .modal-card {
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 16px;
   margin-top: 24px;
+  flex-wrap: wrap;
 }
 
 .modal-cancel,
 .modal-confirm {
   padding: 9px 20px;
-  border-radius: 8px;
+  min-height: 44px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) var(--ease-paper);
 }
 
 .modal-cancel {
@@ -228,6 +234,10 @@ html.mobile .modal-card {
 }
 
 .modal-confirm {
+  min-width: min(148px, 40vw);
+  font-weight: 700;
+  outline: 1px solid var(--border-strong);
+  outline-offset: 3px;
   background-color: var(--accent);
   border: none;
   color: var(--on-accent);
