@@ -25,3 +25,6 @@
   margin-top: 8cqh;
   filter: drop-shadow(0 14px 12px #151e2a35);
 }
+
+.printer .wave { transform-origin: 95px 70px; }
+.printer .spindle { transform-origin: 257px -73px; }

@@ -3,6 +3,7 @@ import Brand from './components/Brand';
 import Printer from './components/Printer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
+import type { PrinterHandle } from './components/Printer';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import ClipboardList from './components/ClipboardList';
@@ -109,6 +110,13 @@ function App() {
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [pinStyle, setPinStyle] = useState<PinStyle>(loadPinStyle);
   const [itemActions, setItemActions] = useState<ItemActionSetting>(loadItemActions);
+  const printer = useRef<PrinterHandle>(null);
+  const [reduced, setReduced] = useState(() => localStorage.getItem('clipnote_reduce_motion') === '1');
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-reduce-motion', reduced);
+    localStorage.setItem('clipnote_reduce_motion', reduced ? '1' : '0');
+  }, [reduced]);
+
   const [followOnAdd, setFollowOnAdd] = useState(loadFollowOnAdd);
   const [deviceName, setDeviceName] = useState(
     () => localStorage.getItem(DEVICE_NAME_KEY) ?? '我的电脑',
@@ -266,6 +274,7 @@ function App() {
             break;
           }
           case 'item.created':
+            if (event.payload.clipboard_id === activeIdRef.current) printer.current?.print();
             refreshAggregates();
             setItemsByClipboard((prev) => {
               const list = prev[event.payload.clipboard_id];
@@ -504,16 +513,6 @@ function App() {
   return (
     <div className="app">
       <SelectionToolbar plugins={toolbarPlugins} onNotice={showNotice} />
-      <Header
-        connected={connected}
-        sidebarOpen={sidebarOpen}
-        showSidebarToggle={view === 'main'}
-        onToggleSidebar={() => setSidebarOpen((v) => !v)}
-        settingsOpen={view === 'settings'}
-        onToggleSettings={() => setView((v) => (v === 'settings' ? 'main' : 'settings'))}
-        pluginsOpen={view === 'plugins'}
-        onTogglePlugins={() => setView((v) => (v === 'plugins' ? 'main' : 'plugins'))}
-      />
       <div
         key={renderedView}
         className={`view-frame ${viewLeaving ? 'is-leaving' : ''}`}
@@ -543,6 +542,9 @@ function App() {
       ) : (
         <div className="main-container">
           <Sidebar
+            printer={printer}
+            reduced={reduced}
+            onToggleMotion={() => setReduced(v => !v)}
             clipboards={clipboards}
             activeId={activeId}
             collapsed={!sidebarOpen}
@@ -561,7 +563,17 @@ function App() {
               onCreate={handleAddClipboard}
             />
           )}
+          <div className="workbench">
+            <Header
+              connected={connected}
+              deviceName={deviceName}
+              sidebarOpen={sidebarOpen}
+              onToggleSidebar={() => setSidebarOpen(v => !v)}
+              onToggleSettings={() => setView('settings')}
+              onTogglePlugins={() => setView('plugins')}
+            />
           <ClipboardList
+            onTyping={() => printer.current?.pulse()}
             onCreate={() => setCreateOpen(true)}
             clipboard={clipboards.find((c) => c.id === activeId) ?? null}
             clipboards={clipboards}
@@ -588,6 +600,7 @@ function App() {
             followOnAdd={followOnAdd}
             noticeVisible={notice !== null}
           />
+          </div>
         </div>
       )}
       </div>

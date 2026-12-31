@@ -48,6 +48,7 @@ interface ClipboardListProps {
   dupGroups: DuplicateGroup[] | null;
   activePlugin: Plugin | null;
   itemActions: ItemActionSetting;
+  onTyping: () => void;
   onAddItem: (content: string) => Promise<boolean>;
   onDeleteItem: (id: number) => void;
   onEditItem: (id: number, newContent: string) => void;
@@ -74,6 +75,7 @@ function ClipboardList({
   dupGroups,
   activePlugin,
   itemActions,
+  onTyping,
   onAddItem,
   onDeleteItem,
   onEditItem,
@@ -609,8 +611,12 @@ function ClipboardList({
             rows={1}
             value={newContent}
             disabled={clipboard === null}
-            onChange={(e) => setNewContent(e.target.value)}
+            onChange={(e) => {
+              setNewContent(e.target.value);
+              if (!(e.nativeEvent as InputEvent).isComposing) onTyping();
+            }}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 submitNewItem();

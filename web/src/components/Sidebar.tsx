@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import Brand from './Brand';
+import Printer, { type PrinterHandle } from './Printer';
+import { useState, type Ref } from 'react';
 import type { Clipboard } from '../types';
 import type { PinStyle } from '../pinStyle';
 import './Sidebar.css';
 
 interface SidebarProps {
+  printer: Ref<PrinterHandle>;
+  reduced: boolean;
+  onToggleMotion: () => void;
   clipboards: Clipboard[];
   activeId: number | null;
   collapsed: boolean;
@@ -14,6 +19,7 @@ interface SidebarProps {
 }
 
 function Sidebar({
+  printer, reduced, onToggleMotion,
   clipboards,
   activeId,
   collapsed,
@@ -36,6 +42,7 @@ function Sidebar({
       return getTime(b) - getTime(a);
     });
 
+  const activeIndex = filtered.findIndex(board => board.id === activeId);
   return (
     <>
       {onRequestClose && (
@@ -46,10 +53,16 @@ function Sidebar({
         />
       )}
       <div inert={collapsed} className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
-        <div className="sidebar-inner">
+        <div className="sidebar-inner paper-rail">
+        <div className="rail-brand">
+          <Brand />
+          <button className="motion-switch" aria-pressed={reduced} onClick={onToggleMotion}>
+            {reduced ? '恢复动效' : '减少动效'}
+          </button>
+        </div>
+        <Printer ref={printer} number={activeIndex < 0 ? '–' : String(activeIndex + 1).padStart(2, '0')} />
         <div className="board-index">
           <strong>剪切板</strong>
-          <span className="eyebrow">// BOARDS</span>
           <span className="board-count">{String(clipboards.length).padStart(2, '0')}</span>
         </div>
         <div className="search-box">
@@ -67,12 +80,15 @@ function Sidebar({
         </div>
 
         <div className="clipboard-list">
+          {activeIndex >= 0 && (
+            <div className="board-marker" style={{ transform: `translateY(${activeIndex * 100}%)` }} />
+          )}
           {filtered.length === 0 && (
             <div className="sidebar-empty">
               {clipboards.length === 0 ? '还没有剪切板' : '没有匹配的结果'}
             </div>
           )}
-          {filtered.map((clipboard) => (
+          {filtered.map((clipboard, index) => (
             <button
               aria-pressed={activeId === clipboard.id}
               key={clipboard.id}
@@ -81,9 +97,7 @@ function Sidebar({
               } ${activeId === clipboard.id ? 'active' : ''}`}
               onClick={() => onSelectClipboard(clipboard.id)}
             >
-              <svg className="board-symbol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <path d="M2 6h8l2 2h10v12H2zM4 3h7l2 2h7"/>
-              </svg>
+              <span className="board-symbol" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <span className="clipboard-info">
                 <span className="clipboard-name">
                   {clipboard.name}
@@ -97,11 +111,9 @@ function Sidebar({
                   )}
                 </span>
                 <span className="clipboard-meta">
-                  <span className="clipboard-time">
+                  <span className="clipboard-time" title={clipboard.latest_item_at ? new Date(clipboard.latest_item_at).toLocaleString() : undefined}>
                     {clipboard.latest_item_at
-                      ? new Date(clipboard.latest_item_at).toLocaleString('zh-CN', {
-                          month: '2-digit',
-                          day: '2-digit',
+                      ? new Date(clipboard.latest_item_at).toLocaleTimeString('zh-CN', {
                           hour: '2-digit',
                           minute: '2-digit',
                         })

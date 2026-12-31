@@ -1,11 +1,34 @@
-import { useId } from 'react';
+import { prefersReducedMotion } from '../motion';
+import { useId, useRef, useImperativeHandle, type Ref } from 'react';
 import './Printer.css';
 
-export default function Printer({ number = '01', label = 'CLIP' }: { number?: string, label?: string }) {
+export interface PrinterHandle {
+  pulse: () => void;
+  print: () => void;
+}
+
+export default function Printer({ number = '01', ref }: { number?: string, ref?: Ref<PrinterHandle> }) {
   const uid = useId();
+  const stage = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => {
+    function play(selector: string, frames: Keyframe[], duration = 520) {
+      if (prefersReducedMotion()) return;
+      const part = stage.current?.querySelector(selector);
+      part?.getAnimations().forEach(animation => animation.cancel());
+      part?.animate(frames, { duration, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    return {
+      pulse: () => play('.wave', [{ transform: 'scaleY(1.65)' }, { transform: 'none' }], 180),
+      print: () => {
+        play('.belt', [{ transform: 'translateY(0)' }, { transform: 'translateY(-80px)' }]);
+        play('.spindle', [{ transform: 'rotate(0)' }, { transform: 'rotate(-180deg)' }]);
+        play('.light', [{ fill: 'white' }, { fill: '#ffea00' }]);
+      },
+    };
+  }, []);
   return (
-    <div className="printer-stage" aria-hidden="true">
-      <strong>{label}</strong>
+    <div ref={stage} className="printer-stage" aria-hidden="true">
+      <strong>{ref ? 'LOG' : 'CLIP'}</strong>
     <svg className="printer" viewBox="0 0 340 256" aria-hidden="true">
         <defs>
           <linearGradient id={uid + 'face'} x2=".2" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c6cbd1"/></linearGradient>

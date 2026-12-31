@@ -1,8 +1,8 @@
 .sidebar {
-  width: clamp(210px, 24vw, 302px);
+  width: var(--rail-width);
   flex-shrink: 0;
   background-color: var(--surface);
-  border-right: 1px solid var(--border);
+
   overflow: hidden;
   transition: width var(--dur-base) var(--ease-paper),
     border-color var(--dur-base) var(--ease-paper);
@@ -16,11 +16,11 @@
 }
 
 .sidebar-inner {
-  width: clamp(210px, 24vw, 302px);
+  width: var(--rail-width);
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 24px 18px;
+  padding: 26px calc(var(--rail-pad) + 12px) 26px var(--rail-pad);
   transition: opacity 160ms var(--ease-paper);
 }
 
@@ -69,7 +69,8 @@
   padding-right: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  position: relative;
+  --row: 54px;
 }
 
 .clipboard-list::-webkit-scrollbar {
@@ -94,24 +95,27 @@
   display: flex;
   align-items: center;
   text-align: left;
-  gap: 12px;
-  color: var(--text-2);
-  padding: 12px 14px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  gap: 10px;
+  height: var(--row);
+  flex: none;
+  padding: 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.clipboard-card:hover {
-  border-color: var(--border-strong);
+.board-marker {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row);
+  background: var(--accent);
+  transition: transform .22s var(--ease-paper);
 }
 
 .clipboard-card.active {
-  color: #141414;
-  background-color: var(--accent);
-  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .clipboard-card.active .clipboard-name {
@@ -182,12 +186,20 @@
   );
 }
 
+.clipboard-card.pin-notch:not(.active) {
+  background: var(--surface);
+}
+
+.board-marker:has(~ .active.pin-notch),
 .clipboard-card.pin-notch {
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   border-top-right-radius: 0;
 }
 
 .clipboard-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
@@ -197,7 +209,7 @@
   font-weight: 500;
   color: var(--text);
   display: block;
-  margin-bottom: 4px;
+  flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -231,7 +243,8 @@
   width: 100%;
   height: 44px;
   border: 1px solid var(--text);
-  background: var(--stripe), var(--text);
+  background: var(--text);
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
   color: var(--surface);
   border-radius: var(--radius-card);
   cursor: pointer;
@@ -320,15 +333,15 @@ html.mobile .sidebar-backdrop.is-open {
 
 .board-index {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   font-size: 19px;
 }
 
 .board-count {
-  margin-left: auto;
-  font-weight: 700;
+  color: var(--text-3);
+  font-weight: 500;
   font-size: 16px;
 }
 
@@ -387,4 +400,72 @@ html.mobile .sidebar-backdrop.is-open {
   .search-box {
     padding-inline: 8px;
   }
+}
+
+.rail-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.motion-switch {
+  padding: 6px 9px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.motion-switch:is(:hover, [aria-pressed=true]) {
+  background: var(--surface);
+}
+
+.sidebar-inner .printer-stage {
+  flex-shrink: 0;
+  height: clamp(120px, 29vh, 290px);
+  margin: 8px 0 16px;
+}
+
+.board-symbol {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.active .board-symbol {
+  color: inherit;
+}
+
+.clipboard-time {
+  white-space: nowrap;
+}
+
+.clipboard-preview::before {
+  content: '·  ';
+}
+
+@media (max-width: 940px) {
+  .paper-rail .brand { font-size: 17px; }
+  .motion-switch { padding-inline: 4px; }
+  .clipboard-info { display: block; }
+  .clipboard-meta { flex-wrap: nowrap; }
+  .clipboard-name { margin: 0; }
+  .clipboard-preview::before { content: none; }
+}
+
+@media (max-height: 600px), (max-width: 620px) {
+  .sidebar-inner .printer-stage { display: none; }
+  .rail-brand { margin-bottom: 14px; }
+  .sidebar-inner { overflow-y: auto; }
+  .clipboard-list { min-height: 72px; }
+}
+
+@media (max-width: 620px) {
+  html:not(.mobile) .rail-brand .brand { display: none; }
+  html:not(.mobile) .sidebar-inner { padding-right: 17px; }
+  html:not(.mobile) .clipboard-card { padding-inline: 12px 4px; }
+  html:not(.mobile) .board-index { font-size: 15px; gap: 5px; }
+  html:not(.mobile) .board-index::before { display: none; }
+  html:not(.mobile) .clipboard-preview { display: none; }
 }

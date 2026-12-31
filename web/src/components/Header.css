@@ -1,85 +1,71 @@
-.header, .header-left, .header-right, .sync-state {
+.workbench {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  --gutter: clamp(16px, 4vw, 72px);
+}
+
+.header, .header-left, .header-right, .sync-state, .header-icon-button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .header {
-  flex: none;
   justify-content: space-between;
-  padding: 12px 24px;
-  background: var(--stripe), #181818;
-  color: white;
+  padding: 28px var(--gutter) 0;
   user-select: none;
 }
 
+.header .brand { color: var(--text); }
+
 .header-left {
-  gap: 22px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.sync-state {
-  gap: 8px;
-  margin-right: 8px;
-  padding-right: 20px;
-  border-right: 1px solid #555;
-  font-size: 13px;
-  color: #ddd;
+.header-device {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+.header-device::before { content: '/　'; }
+
+.sync-state { white-space: nowrap; }
 
 .sync-state::before {
   content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #aaa;
+  width: 8px;
+  height: 8px;
+  background: var(--error);
+  transform: rotate(45deg);
 }
 
-.sync-state.online::before {
-  background: var(--accent-hover);
-  box-shadow: 0 0 8px #fffa0055;
-}
+.sync-state.online::before { background: var(--text-3); }
 
 .header-icon-button {
-  display: grid;
-  place-items: center;
-  width: 36px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
   height: 36px;
-  border: 1px solid #505050;
-  border-radius: 50%;
-  background: #272727;
-  color: white;
+  padding: 0 12px;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color .2s var(--ease-paper), color .2s;
 }
 
-.header-icon-button:hover, .header-icon-button.active {
-  background: var(--accent);
-  color: #111;
+.header-left button { padding: 0 8px; }
+.header-icon-button:hover { border-color: var(--text); }
+
+@media (max-width: 900px) {
+  .header { padding-top: 14px; }
+  .header .brand, .header-icon-button span { display: none; }
+  .header-icon-button { padding: 0 7px; }
 }
-
-html.mobile .header-icon-button {
-  width: 44px;
-  height: 44px;
-}
-
-@media (max-width: 580px) {
-  .header {
-    padding: 8px 12px;
-  }
-
-  .header-left, .header-right {
-    gap: 8px;
-  }
-
-  .header .brand {
-    font-size: 17px;
-  }
-
-  .sync-state {
-    border: none;
-    margin: 0;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
+@media (max-width: 620px) {
+  .header-device { display: none; }
+  .header-left { font-size: 12px; }
 }

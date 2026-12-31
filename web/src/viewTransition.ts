@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from './motion';
 import { flushSync } from 'react-dom';
 
 type ViewTransitionLike = { ready: Promise<void> };
@@ -23,10 +24,7 @@ export function revealTheme(
   duration: number = THEME_REVEAL_MS,
 ): void {
   const doc = document as DocumentWithViewTransition;
-  const reduced =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const reduced = prefersReducedMotion();
   if (!doc.startViewTransition || !origin || reduced) {
     apply();
     return;

@@ -2,9 +2,7 @@
   flex: 1;
   min-width: 0;
   container-type: inline-size;
-  padding: 26px clamp(16px, 3vw, 56px);
-  background: linear-gradient(115deg, var(--bg) 35%, color-mix(in srgb, var(--bg) 82%, transparent)), url('../terrain.svg') center / cover;
-  background-color: var(--bg);
+  padding: 22px var(--gutter) 26px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
