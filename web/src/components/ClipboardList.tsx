@@ -43,6 +43,7 @@ interface ClipboardListProps {
   items: ClipboardItem[];
   loading: boolean;
   loadError: boolean;
+  onCreate: () => void;
   onRetryLoad: () => void;
   dupGroups: DuplicateGroup[] | null;
   activePlugin: Plugin | null;
@@ -68,6 +69,7 @@ function ClipboardList({
   items,
   loading,
   loadError,
+  onCreate,
   onRetryLoad,
   dupGroups,
   activePlugin,
@@ -388,6 +390,12 @@ function ClipboardList({
 
   return (
     <div className="clipboard-list-container">
+      <div className="workspace-index eyebrow">
+        // CLIPBOARD
+        {shown.name !== null && !shown.loading && !shown.loadError && (
+          <span>{shown.items.length} 条</span>
+        )}
+      </div>
       <div className="clipboard-list-header">
         <div className="header-title-group">
           <div className="header-title-slot">
@@ -396,7 +404,7 @@ function ClipboardList({
                 titlePhase === 'idle' ? '' : ` is-${titlePhase}`
               }`}
             >
-              {shown.name ?? '未选择剪切板'}
+              {shown.name ?? '剪切板工作区'}
             </h2>
           </div>
           {clipboard !== null && (
@@ -556,7 +564,25 @@ function ClipboardList({
             ))}
           {!shown.loading && !shown.loadError && shown.items.length === 0 && (
             <div className="empty-state">
-              <p>暂无内容，在下方输入框添加</p>
+              <svg width="112" height="86" viewBox="0 0 112 86" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M0 8h12M6 2v12m94 64h12m-6-6v12" />
+                <path d="M16 52l40 21 40-21v9L56 82 16 61z" fill="var(--text)" />
+                <path d="M16 42l40-21 40 21-40 21z" fill="var(--surface)" />
+                <path d="M16 26L56 5l40 21-40 21z" fill="var(--accent)" stroke="#181818" />
+                <path d="M39 25l17-9m-9 13 17-9m-9 13 10-5" stroke="#181818" strokeWidth="2" />
+              </svg>
+              {clipboard ? (
+                <>
+                  <h3>暂无条目</h3>
+                  <p>在下方输入文本，添加后将同步到其他设备</p>
+                </>
+              ) : (
+                <>
+                  <h3>{clipboards.length ? '选择一个剪切板' : '创建第一个剪切板'}</h3>
+                  <p>{clipboards.length ? '从侧栏选择剪切板，或新建一个' : '在设备之间同步和复制文本'}</p>
+                  <button className="empty-create" onClick={onCreate}>新建剪切板</button>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -573,12 +599,13 @@ function ClipboardList({
         </button>
       </div>
 
-      <div className="list-footer">
+      <div className="list-footer" hidden={!clipboard}>
         <div className="add-item-box">
           <textarea
             ref={addItemInputRef}
             className={`add-item-input ${expanded ? 'expanded' : ''}`}
-            placeholder={clipboard !== null ? '输入要添加的内容，Enter 添加，Shift+Enter 换行' : '请先选择剪切板'}
+            placeholder="输入要添加的内容"
+            aria-label="输入要添加的内容"
             rows={1}
             value={newContent}
             disabled={clipboard === null}
@@ -598,6 +625,7 @@ function ClipboardList({
               }
             }}
           />
+          {!newContent && <span className="input-hint">Enter 添加　 Shift + Enter 换行</span>}
           <button
             className={`add-item-expand ${expanded ? 'expanded' : ''}`}
             onClick={() => setExpanded((v) => !v)}

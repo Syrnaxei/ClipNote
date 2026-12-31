@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Clipboard } from '../types';
 import type { PinStyle } from '../pinStyle';
-import ClipboardCreateModal from './ClipboardCreateModal';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -10,7 +9,7 @@ interface SidebarProps {
   collapsed: boolean;
   pinStyle: PinStyle;
   onSelectClipboard: (id: number) => void;
-  onAddClipboard: (name: string, nsfw: boolean) => Promise<void>;
+  onCreate: () => void;
   onRequestClose?: () => void;
 }
 
@@ -20,11 +19,10 @@ function Sidebar({
   collapsed,
   pinStyle,
   onSelectClipboard,
-  onAddClipboard,
+  onCreate,
   onRequestClose,
 }: SidebarProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [createOpen, setCreateOpen] = useState(false);
 
   const getTime = (clipboard: Clipboard) =>
     clipboard.latest_item_at ? new Date(clipboard.latest_item_at).getTime() : 0;
@@ -47,8 +45,13 @@ function Sidebar({
           role="presentation"
         />
       )}
-      <div className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
+      <div inert={collapsed} className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-inner">
+        <div className="board-index">
+          <strong>剪切板</strong>
+          <span className="eyebrow">// BOARDS</span>
+          <span className="board-count">{String(clipboards.length).padStart(2, '0')}</span>
+        </div>
         <div className="search-box">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="search-icon">
             <circle cx="11" cy="11" r="8"></circle>
@@ -70,14 +73,18 @@ function Sidebar({
             </div>
           )}
           {filtered.map((clipboard) => (
-            <div
+            <button
+              aria-pressed={activeId === clipboard.id}
               key={clipboard.id}
               className={`clipboard-card ${
                 clipboard.pinned ? `pin-${pinStyle}` : ''
               } ${activeId === clipboard.id ? 'active' : ''}`}
               onClick={() => onSelectClipboard(clipboard.id)}
             >
-              <div className="clipboard-info">
+              <svg className="board-symbol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M2 6h8l2 2h10v12H2zM4 3h7l2 2h7"/>
+              </svg>
+              <span className="clipboard-info">
                 <span className="clipboard-name">
                   {clipboard.name}
                   {clipboard.nsfw && (
@@ -89,7 +96,7 @@ function Sidebar({
                     </span>
                   )}
                 </span>
-                <div className="clipboard-meta">
+                <span className="clipboard-meta">
                   <span className="clipboard-time">
                     {clipboard.latest_item_at
                       ? new Date(clipboard.latest_item_at).toLocaleString('zh-CN', {
@@ -103,14 +110,14 @@ function Sidebar({
                   <span className="clipboard-preview">
                     {clipboard.item_count ?? 0} 条
                   </span>
-                </div>
-              </div>
-            </div>
+                </span>
+              </span>
+            </button>
           ))}
         </div>
 
         <div className="add-clipboard-section">
-          <button className="add-button" onClick={() => setCreateOpen(true)}>
+          <button className="add-button" onClick={onCreate}>
             <span className="add-button-label">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="add-button-plus">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -122,13 +129,6 @@ function Sidebar({
         </div>
       </div>
       </div>
-      {createOpen && (
-        <ClipboardCreateModal
-          clipboards={clipboards}
-          onCancel={() => setCreateOpen(false)}
-          onCreate={onAddClipboard}
-        />
-      )}
     </>
   );
 }

@@ -1,6 +1,9 @@
 .clipboard-list-container {
   flex: 1;
-  padding: 24px 28px;
+  min-width: 0;
+  container-type: inline-size;
+  padding: 26px clamp(16px, 3vw, 56px);
+  background: linear-gradient(115deg, var(--bg) 35%, color-mix(in srgb, var(--bg) 82%, transparent)), url('../terrain.svg') center / cover;
   background-color: var(--bg);
   display: flex;
   flex-direction: column;
@@ -85,7 +88,7 @@
   padding: 0;
   border: 1px solid transparent;
   background: none;
-  border-radius: 8px;
+  border-radius: 50%;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -120,9 +123,9 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border: 1px solid transparent;
-  background: none;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 50%;
   cursor: pointer;
   color: var(--text-2);
   transition: all 0.15s ease;
@@ -141,9 +144,9 @@
   width: 0;
   height: 32px;
   padding: 0;
-  border: 1px solid transparent;
-  background: none;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 50%;
   cursor: pointer;
   overflow: hidden;
   opacity: 0;
@@ -156,23 +159,16 @@
   flex-shrink: 0;
 }
 
-.header-actions.open .menu-action {
-  width: 32px;
-  margin-left: 8px;
-  opacity: 1;
-}
-
-.menu-action.info-fixed {
-  width: 32px;
-  margin-left: 8px;
-  opacity: 1;
-}
-
-/* NSFW 眼睛开关：与 info 一样常驻显示 */
+.header-actions.open .menu-action,
+.menu-action.info-fixed,
 .menu-action.eye-fixed {
   width: 32px;
   margin-left: 8px;
   opacity: 1;
+}
+
+.header-actions:not(.open) .menu-action:not(.info-fixed, .eye-fixed) {
+  visibility: hidden;
 }
 
 .menu-action.eye.active,
@@ -219,15 +215,15 @@
 .add-item-button {
   align-self: flex-end;
   height: 46px;
-  padding: 0 32px;
+  min-width: 116px;
+  padding: 0 28px;
   border: none;
   background-color: var(--accent);
   border-radius: var(--radius-btn);
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--on-accent);
-  transition: all 0.15s ease;
 }
 
 .add-item-button:hover {
@@ -295,7 +291,7 @@
   width: 26px;
   height: 26px;
   border: none;
-  border-radius: 8px;
+  border-radius: 50%;
   background-color: var(--surface-2);
   color: var(--text-2);
   cursor: pointer;
@@ -322,11 +318,7 @@
   transform: rotate(180deg);
 }
 
-html.mobile .list-footer {
-  gap: 0;
-}
-
-html.mobile .add-item-button,
+html.mobile .input-hint,
 html.mobile .add-item-expand {
   display: none;
 }
@@ -358,7 +350,7 @@ html.mobile .add-item-input {
   font-weight: 500;
   color: var(--accent-ink);
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -384,7 +376,7 @@ html.mobile .add-item-input {
   overflow-y: auto;
   /* 让位动画自己负责视觉位移，避免浏览器的 scroll anchoring 再插一脚 */
   overflow-anchor: none;
-  padding-right: 6px;
+  padding-right: 0;
   /* 给「从下方升起」的卡片留出整整 10px 的落点余量：
    * 卡片升起时不会把可滚动范围撑大，贴底位置也就不会在动画中来回漂移 */
   padding-bottom: 10px;
@@ -409,7 +401,7 @@ html.mobile .add-item-input {
   height: 45px;
   padding: 0 18px;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 999px;
   background-color: var(--surface-2);
   box-shadow: var(--whisper);
   color: var(--text);
@@ -537,12 +529,35 @@ html.mobile .add-item-input {
 }
 
 .empty-state {
+  margin: auto;
   text-align: center;
-  padding: 60px 20px;
-  color: var(--text-3);
-  background-color: var(--surface);
-  border-radius: 16px;
-  border: 1px dashed var(--border-strong);
+  color: var(--text-2);
+  padding: 20px;
+}
+
+.empty-state h3 {
+  margin: 14px 0 6px;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.empty-create {
+  margin: 26px 4px 4px;
+  min-width: 154px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  outline: 1px solid var(--border-strong);
+  outline-offset: 4px;
+  background: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.empty-create:hover {
+  background: var(--accent-hover);
 }
 
 .empty-state p {
@@ -554,7 +569,7 @@ html.mobile .add-item-input {
   margin-top: 14px;
   padding: 7px 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   background-color: var(--accent);
   color: var(--on-accent);
   font-size: 14px;
@@ -563,4 +578,90 @@ html.mobile .add-item-input {
 
 .load-retry-button:hover {
   opacity: 0.9;
+}
+
+.workspace-index {
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.workspace-index span {
+  border-left: 1px solid var(--border-strong);
+  padding-left: 14px;
+  letter-spacing: normal;
+}
+
+.header-actions {
+  flex-shrink: 0;
+}
+
+.header-copy-button:focus-visible, html.mobile .header-copy-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.list-footer[hidden] {
+  display: none;
+}
+
+.list-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.add-item-box {
+  min-width: 0;
+}
+
+.add-item-input {
+  font-family: var(--font-text);
+}
+
+.input-hint {
+  position: absolute;
+  bottom: 14px;
+  right: 52px;
+  color: var(--text-3);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+@container (max-width: 560px) {
+  .input-hint {
+    display: none;
+  }
+
+  .header-title-slot {
+    font-size: 21px;
+  }
+
+  .clipboard-list-header:has(.header-actions.open) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .header-actions.open {
+    margin-left: auto;
+  }
+
+  .add-item-button {
+    min-width: 86px;
+    padding: 0 12px 0 25px;
+  }
+}
+
+html.mobile .clipboard-list-container {
+  padding: 16px;
+}
+
+html.mobile .menu-toggle, html.mobile .header-copy-button,
+html.mobile .menu-action:is(.eye-fixed, .info-fixed),
+html.mobile .header-actions.open .menu-action {
+  width: 44px;
+  height: 44px;
+  margin-left: 4px;
+}
+
+html.mobile .add-item-input {
+  font-size: 16px;
 }

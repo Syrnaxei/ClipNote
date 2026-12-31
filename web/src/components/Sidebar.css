@@ -1,7 +1,7 @@
 .sidebar {
-  width: 300px;
+  width: clamp(210px, 24vw, 302px);
   flex-shrink: 0;
-  background-color: var(--bg);
+  background-color: var(--surface);
   border-right: 1px solid var(--border);
   overflow: hidden;
   transition: width var(--dur-base) var(--ease-paper),
@@ -16,11 +16,11 @@
 }
 
 .sidebar-inner {
-  width: 300px;
+  width: clamp(210px, 24vw, 302px);
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 24px 18px;
   transition: opacity 160ms var(--ease-paper);
 }
 
@@ -51,6 +51,7 @@
 
 .search-input {
   flex: 1;
+  min-width: 0;
   background: none;
   border: none;
   color: var(--text);
@@ -65,10 +66,10 @@
 .clipboard-list {
   flex: 1;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .clipboard-list::-webkit-scrollbar {
@@ -92,7 +93,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  color: var(--text-2);
   padding: 12px 14px;
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -106,6 +109,7 @@
 }
 
 .clipboard-card.active {
+  color: #141414;
   background-color: var(--accent);
   border-color: var(--accent);
 }
@@ -116,7 +120,7 @@
 }
 
 .clipboard-card.active .clipboard-meta {
-  color: rgba(250, 249, 245, 0.75);
+  color: #484300;
 }
 
 .clipboard-card.pin-bar::before {
@@ -131,7 +135,7 @@
 }
 
 .clipboard-card.active.pin-bar::before {
-  background: rgba(250, 249, 245, 0.55);
+  background: #484300;
 }
 
 .clipboard-card.pin-corner {
@@ -149,7 +153,7 @@
 }
 
 .clipboard-card.active.pin-corner::after {
-  border-color: transparent rgba(250, 249, 245, 0.4) transparent transparent;
+  border-color: transparent #484300 transparent transparent;
 }
 
 .clipboard-card.pin-stripes {
@@ -173,7 +177,7 @@
 .clipboard-card.active.pin-stripes::before {
   background: repeating-linear-gradient(
     45deg,
-    rgba(250, 249, 245, 0.5) 0 3px,
+    #484300 0 3px,
     transparent 3px 8px
   );
 }
@@ -208,7 +212,7 @@
 }
 
 .clipboard-card.active .nsfw-badge {
-  color: rgba(250, 249, 245, 0.7);
+  color: #484300;
 }
 
 .clipboard-meta {
@@ -226,13 +230,13 @@
 .add-button {
   width: 100%;
   height: 44px;
-  border: 1px dashed var(--border-strong);
-  background-color: transparent;
+  border: 1px solid var(--text);
+  background: var(--stripe), var(--text);
+  color: var(--surface);
   border-radius: var(--radius-card);
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
-  color: var(--text-2);
+  font-weight: 600;
   transition: all 0.15s ease;
   display: flex;
   align-items: center;
@@ -253,8 +257,8 @@
 
 .add-button:hover {
   border-color: var(--accent);
-  color: var(--accent-ink);
-  background-color: var(--accent-soft);
+  color: var(--on-accent);
+  background-color: var(--accent);
 }
 
 .sidebar-empty {
@@ -282,7 +286,7 @@ html.mobile .sidebar {
   width: min(320px, 85vw);
   z-index: 1050;
   transform: translateX(0);
-  transition: transform 0.25s ease;
+  transition: transform .25s var(--ease-paper);
   box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -312,4 +316,40 @@ html.mobile .sidebar-backdrop {
 html.mobile .sidebar-backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
+}
+
+.board-index {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 19px;
+}
+
+.board-count {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.board-symbol {
+  flex: none;
+}
+
+.clipboard-preview {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.clipboard-meta {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.clipboard-card:not(.active):hover {
+  background-color: var(--surface-2);
+}
+
+.clipboard-card:focus-visible {
+  outline-offset: -3px;
 }

@@ -9,7 +9,7 @@
 
 .clipboard-item-content:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--whisper);
+  box-shadow: inset 3px 0 var(--accent);
 }
 
 .clipboard-item-content:has(.popconfirm-popover) {
@@ -34,6 +34,7 @@
 
 .content-text {
   display: block;
+  font-family: var(--font-text);
   font-size: 15px;
   color: var(--text);
   line-height: 1.6;
@@ -47,7 +48,8 @@
 }
 
 .content-text::selection {
-  background: rgba(217, 119, 87, 0.35);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .item-meta {
@@ -89,11 +91,13 @@
   gap: 2px;
   padding: 2px;
   background-color: var(--surface);
-  border-radius: 10px;
+  border-radius: 999px;
+  box-shadow: var(--whisper);
   opacity: 0;
   transition: opacity 0.15s ease;
 }
 
+.clipboard-item-content:focus-within .action-buttons,
 .clipboard-item-content:hover .action-buttons {
   opacity: 1;
 }
@@ -103,7 +107,7 @@
   border: 1px solid transparent;
   cursor: pointer;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 50%;
   transition: all 0.15s ease;
   color: var(--text-2);
 }
@@ -163,7 +167,7 @@
 }
 
 html.mobile .clipboard-item-content {
-  padding-right: 52px;
+  padding-right: 64px;
 }
 
 html.mobile .clipboard-item-content .action-buttons {
@@ -175,7 +179,8 @@ html.mobile .action-buttons .action-button:not(.copy) {
 }
 
 html.mobile .action-buttons .action-button.copy {
-  padding: 10px;
+  width: 44px;
+  height: 44px;
 }
 
 /* 抑制长按弹出的系统文本选择，长按留给动作面板；编辑态输入框不受影响 */
@@ -189,7 +194,7 @@ html.mobile .content-text {
 }
 
 .clipboard-item-content.duplicate {
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--accent-ink);
   background-color: var(--accent-soft);
 }
 
@@ -242,7 +247,7 @@ html.mobile .content-text {
 .cancel-button {
   padding: 8px 18px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
@@ -266,4 +271,16 @@ html.mobile .content-text {
 
 .cancel-button:hover {
   background-color: var(--surface-2);
+}
+
+.item-device {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.item-device-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

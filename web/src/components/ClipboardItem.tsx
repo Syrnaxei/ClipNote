@@ -145,6 +145,18 @@ function ClipboardItem({
     [],
   );
 
+  // 长按结束时阻止浏览器向刚弹出的面板补发点击，避免误选手指下方的操作。
+  const viewRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const view = viewRef.current;
+    if (!sheetOpen || !view) return;
+    const suppressTap = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    view.addEventListener('touchend', suppressTap, { passive: false, once: true });
+    return () => view.removeEventListener('touchend', suppressTap);
+  }, [sheetOpen]);
+
   const pressHandlers = longPress
     ? {
         onPointerDown: (e: React.PointerEvent) =>
@@ -290,7 +302,7 @@ function ClipboardItem({
           </div>
         </div>
       ) : (
-        <div className="view-mode" {...pressHandlers}>
+        <div ref={viewRef} className="view-mode" {...pressHandlers}>
           <div className="item-body">
             <span
               ref={textRef}

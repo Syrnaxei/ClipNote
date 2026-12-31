@@ -1,3 +1,4 @@
+import ClipboardCreateModal from './components/ClipboardCreateModal';
 import Brand from './components/Brand';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
@@ -99,6 +100,7 @@ function App() {
   const [renderedView, setRenderedView] = useState<'main' | 'settings' | 'plugins'>('main');
   const [viewLeaving, setViewLeaving] = useState(false);
   const [isMobile] = useState(isMobileDevice);
+  const [createOpen, setCreateOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [clipboards, setClipboards] = useState<Clipboard[]>([]);
   const [itemsByClipboard, setItemsByClipboard] = useState<Record<number, ClipboardItem[]>>({});
@@ -340,7 +342,10 @@ function App() {
   }, [activeId, itemsByClipboard, failedItemLoads]);
 
   const handleAddClipboard = async (name: string, nsfw: boolean) => {
-    await api.createClipboard(name, nsfw);
+    const { clipboard } = await api.createClipboard(name, nsfw);
+    setClipboards((prev) => prev.some((c) => c.id === clipboard.id) ? prev : [...prev, clipboard]);
+    setActiveId(clipboard.id);
+    if (isMobile) setSidebarOpen(false);
   };
 
   const handleDeleteClipboard = async (id: number) => {
@@ -529,10 +534,18 @@ function App() {
               setActiveId(id);
               if (isMobile) setSidebarOpen(false);
             }}
-            onAddClipboard={handleAddClipboard}
+            onCreate={() => setCreateOpen(true)}
             onRequestClose={() => setSidebarOpen(false)}
           />
+          {createOpen && (
+            <ClipboardCreateModal
+              clipboards={clipboards}
+              onCancel={() => setCreateOpen(false)}
+              onCreate={handleAddClipboard}
+            />
+          )}
           <ClipboardList
+            onCreate={() => setCreateOpen(true)}
             clipboard={clipboards.find((c) => c.id === activeId) ?? null}
             clipboards={clipboards}
             items={activeItems ?? []}
