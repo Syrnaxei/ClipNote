@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剪记 · 三种终端布局</title>
+<style>
+  @font-face { font-family: Saira; src: url('../../web/public/fonts/Saira-var.woff2'); font-weight: 400 800; font-stretch: 100% 125%; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d6d8da; font: 15px/1.5 Saira,'PingFang SC',sans-serif; color: #171a1e; font-variant-numeric: tabular-nums; }
+  nav, footer, .row, .tool, .mark, .bar, .action, .board, .entry, .tab { display: flex; align-items: center; gap: 12px; }
+  nav, footer { justify-content: center; padding: 16px; flex-wrap: wrap; font-size: 14px; }
+  a { color: inherit; text-decoration: none; padding: 7px 14px; }
+  nav .active { color: white; background: #202529; }
+  #wrap, details { margin: auto; }
+  details { max-width: 990px; padding: 14px 22px; background: white; margin-bottom: 25px; }
+  summary { cursor: pointer; }
+  main { --yellow: #ffea00; width: 1280px; height: 800px; position: relative; background: #fbfbf8; transform-origin: top left; display: flex; overflow: hidden; }
+  h1,h2,h3,p { margin: 0; }
+  h1 { font-size: 36px; line-height: 1.2; font-weight: 800; }
+  h2 { font-size: 26px; }
+  small { color: #5c6268; font-size: 13px; }
+  .end { margin-left: auto; }
+  .col { display: flex; flex-direction: column; }
+  .push { margin-top: auto; }
+  .row svg:not(.machine), .action svg, .tool svg, .board svg, .entry svg { flex: none; width: 18px; height: 18px; }
+  .mark { background: var(--yellow); justify-content: center; width: 36px; height: 36px; color: #101419; }
+  .mark svg:not(.machine) { width: 24px; height: 24px; stroke-width: 2.6; }
+  .logo { font-size: 27px; font-stretch: 125%; font-weight: 800; letter-spacing: -1px; }
+  .tool, .action, .tab { background: #fff; color: #181b1f; border: 1px solid #d9dbdc; justify-content: center; font-weight: 600; font-size: 14px; height: 38px; padding: 0 13px; gap: 8px; }
+  .sq { width: 38px; padding: 0; }
+  .bar { gap: 6px; }
+  .action { height: 48px; padding: 0 28px; border: none; background: var(--yellow); clip-path: polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%); font-size: 16px; font-weight: 750; }
+  .signal { display: inline-block; width: 26px; height: 12px; background: repeating-linear-gradient(115deg,#171b20 0 3px,var(--yellow) 3px 6px); transform: skew(-8deg); }
+  .paper { background: radial-gradient(#242b3912 .75px, transparent .9px) 0 0 / 6px 6px, linear-gradient(135deg,#f6f6f2ed,#e2e6e9cf), url('../../web/src/terrain.svg') center / cover, #f4f5f6; }
+  .rail { width: 414px; padding: 36px 42px 36px 38px; position: relative; }
+  .rail:after { content: ''; position: absolute; inset: 0 0 0 auto; width: 16px; background: #fbfbf8; mask: radial-gradient(circle at 8px 14px,transparent 4px,#111 4.5px) 0 0 / 16px 28px; }
+  .display { position: relative; height: 253px; display: grid; place-items: center; }
+  .display strong { position: absolute; top: 0; font: 800 124px/1 Saira; font-stretch: 125%; color: #abb1b5; letter-spacing: -6px; mask: linear-gradient(#303438,transparent); }
+  .machine { position: absolute; width: 305px; top: 10px; filter: drop-shadow(0 18px 12px #151e2a35); }
+  .search { border-bottom: 1px solid #888; height: 45px; margin: 8px 0 16px; background: #ffffff9c; padding: 0 14px; color: #535960; }
+  .board { height: 55px; padding: 0 13px; border-bottom: 1px solid #c3c8cc; font-weight: 600; }
+  .board.active,.tab.active { background: var(--yellow); color: #17191c; border-color: transparent; }
+  .board small { font-weight: 500; }
+  .board b, .tab b { font-size: 12px; opacity: .75; }
+  .board .end { text-align: right; }
+  .desk { flex: 1; padding: 35px 54px 36px; }
+  .sync { font-size: 13px; font-weight: 550; }
+  .sync:before { content: ''; display: inline-block; width: 8px; height: 8px; background: #188065; margin-right: 9px; transform: rotate(45deg); }
+  .heading { border-bottom: 2px solid; padding-bottom: 16px; margin-top: 42px; }
+  .feed { flex: 1; justify-content: flex-end; }
+  .entry { min-height: 86px; gap: 18px; padding: 14px 8px; border-top: 1px solid #cdd1d3; }
+  .entry:first-child { border: none; }
+  .entry p { font: 16px/1.65 'PingFang SC',sans-serif; }
+  .entry small { display: block; margin-top: 5px; font-size: 12.5px; }
+  .entry > b { color: #85898c; font-size: 13px; align-self: flex-start; padding-top: 4px; }
+  .entry.focus { background: #eff0eb; box-shadow: inset 3px 0 #f4d800; }
+  .entry .tool { border-radius: 50%; }
+  .entry .copy { margin-left: auto; }
+  .entry .bar { gap: 4px; }
+  .entry .bar .tool { width: 32px; height: 32px; }
+  .compose { margin-top: 18px; border: 1px solid #b8bdc1; background: white; padding: 15px 17px; color: #666c71; }
+  .compose .row + .row { margin-top: 12px; }
+  .compose .action { width: 128px; }
+  .compose .sq { border: none; height: 22px; }
+  .night { background: radial-gradient(ellipse at 5% 0%,#343b44,#1a1e23 85%); color: #fff; }
+  .night small, .night .entry>b { color: #bcc2c8; }
+  .night .tool { background: #ffffff0b; color: white; border-color: #ffffff40; }
+  .night .entry { border-color: #ffffff30; }
+  .night .focus { background: #ffffff0c; }
+  .night .sync:before { background: var(--yellow); }
+  .history { width: 805px; padding: 39px 64px 32px 42px; }
+  .history .heading { border-color: #fff; }
+  .history .feed { justify-content: center; }
+  .history .tab { min-width: 116px; font-size: 13px; }
+  .history .tab:not(.active) { background: #ffffff0b; color: white; border-color: #ffffff40; }
+  .divider { position: absolute; left: 749px; top: 0; width: 107px; height: 100%; background: var(--yellow); clip-path: polygon(83% 0,57% 32%,67% 34%,41% 65%,28% 67%,3% 100%,100% 100%,100% 0); }
+  .side { background-color: #f4f5f6; position: absolute; inset: 0 0 0 754px; clip-path: polygon(16.8% 0,11.5% 32%,13.5% 34%,8.3% 65%,5.7% 67%,.6% 100%,100% 100%,100% 0); padding: 40px 40px 40px 107px; }
+  .side .display { height: 214px; }
+  .side .machine { width: 262px; top: 5px; }
+  .side h1 { font-size: 47px; }
+  .side .compose { height: 254px; display: flex; flex-direction: column; justify-content: space-between; }
+  .side .action { align-self: flex-end; }
+  .panorama { height: 192px; padding: 28px 55px 0; position: relative; overflow: hidden; border-bottom: 1px solid #b6bdc1; }
+  .panorama .display { position: absolute; right: 292px; top: -10px; width: 340px; }
+  .panorama .machine { width: 240px; top: 6px; }
+  .panorama .display strong { font-size: 160px; }
+  .panorama h1 { font-size: 47px; }
+  .wide { padding: 0 74px 26px; }
+  .wide .entry { padding: 10px 15px; min-height: 76px; }
+  .wide .entry .text { display: grid; grid-template-columns: 168px auto; align-items: center; }
+  .wide .entry small { grid-area: 1/1; margin: 0; }
+  .wide .compose { margin-top: 11px; }
+  .wide .compose .row + .row { margin-top: 0; }
+  .strip { padding: 14px 0; border-bottom: 2px solid; }
+  .strip .tab { flex: 1; height: 44px; }
+  .phone { width: 390px; height: 788px; background: #fbfbf8; position: relative; overflow: hidden; border-radius: 14px; }
+  .phone .tool { width: 44px; height: 44px; }
+  .phone .entry { margin: 0 16px; gap: 8px; min-height: 72px; padding: 10px 4px; }
+  .phone .entry p { font-size: 15px; }
+  .phone .entry>b { display: none; }
+  .phone .compose { margin: 14px; padding: 8px; }
+  .phone .compose .action { width: 84px; padding: 0; }
+  .phone .display { width: 122px; position: absolute; right: 20px; top: 50px; height: 103px; }
+  .phone .display strong { font-size: 54px; }
+  .phone .machine { width: 114px; height: auto; }
+  .phone h1 { font-size: 29px; }
+  .phone .tab { flex: 1; height: 48px; }
+  .sheet { position: absolute; inset: auto 0 0; padding: 22px 22px 26px; background: white; border-top: 3px solid var(--yellow); box-shadow: 0 -300px 0 300px #1115; }
+  .sheet .row { min-height: 50px; }
+  button { font: inherit; border: 1px solid #999; background: transparent; padding: 6px 12px; cursor: pointer; }
+  .simple .display { display: none; }
+  .simple .rail .logo, .simple .side > .row:first-child { margin-bottom: 36px; }
+  .simple .paper { background: #edf0f1; }
+  .simple .side .compose { flex: 1; margin-bottom: 22px; }
+  .simple .panorama { display: flex; align-items: center; justify-content: space-between; height: 96px; padding-top: 0; }
+  .simple .panorama > .row { margin: 0 !important; gap: 20px; }
+  .simple .panorama h1 { font-size: 30px; }
+  .simple .phone > .paper:first-child { height: 127px !important; padding: 12px 16px; }
+  .simple .phone > .paper:first-child > .row:last-child { margin-top: 14px !important; }
+</style>
+<nav></nav><div id="wrap"><main></main></div><footer></footer>
+<details>
+  <summary>查看交互与功能保留说明</summary>
+  <p>三案均保留剪切板名称搜索、新建、置顶、复制名称、信息编辑、UUID、查重和删除确认。敏感板显示眼睛开关，切换后恢复模糊。侧栏或全部列表提供最近更新时间和数量。</p>
+  <p>条目按时间正序，滚动独立于输入区。默认可直接复制。悬停或键盘聚焦提供插件、编辑、转移和删除，尊重原操作顺序和隐藏偏好。长文本可下移复位，选区保留复制、网址跳转与匹配插件。保留插件预览和撤销。</p>
+  <p>新消息提示、跟随设置、输入区展开、回车添加、换行与清空快捷键不变。保留空态、重试、密钥入口、退出、同步状态、设备名、深浅主题和减少动态效果选项。</p>
+  <p>手机仍按设备特征判断。抽屉负责搜索和建板，长按打开操作面板，键盘出现时收起装饰与底栏。窄桌面按可用空间将右侧输入收到底部。全部为示意图，上方可切换视图和插图显示方式。</p>
+</details>
+<script>
+  const paths = {
+    copy:'M9 9H21V21H9ZM15 6V3H3V15H6',
+    board:'M2 6H9L12 9H22V20H2ZM5 3H11L14 6H20',
+    search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L22 22',
+    info:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V8',
+    menu:'M3 6H21M3 12H21M3 18H21',
+    add:'M5 12H19M12 5V19',
+    close:'M5 5L19 19M19 5L5 19',
+    edit:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',
+    delete:'M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17',
+    plugin:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
+    move:'M3 12H20M14 6L20 12L14 18',
+    up:'M5 15L12 8L19 15',
+    hide:'M3 3L21 21M3 10L1 12Q8 21 16 18M8 6Q16 3 23 12L20 15',
+    rail:'M2 4H22V20H2ZM9 4V20',
+    pin:'M8 3H16V9L20 14H4L8 9ZM12 14V22',
+    drag:'M8 6H9M15 6H16M8 12H9M15 12H16M8 18H9M15 18H16',
+  };
+  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+  const entries = [
+    ['09:24','工作电脑','https://example.org/design/review'],
+    ['10:05','手机','周四上午 10 点在二楼会议室评审，记得带上平板和转接线。'],
+    ['11:17','工作电脑','修改清单<br>1. 对齐导出文件的命名规则<br>2. 补充离线时的提示文案'],
+    ['14:08','平板','先测两种场景。窄窗口看长文本，手机上连续复制多条。'],
+    ['14:32','工作电脑','会议资料已更新，请按最新版本核对。'],
+  ];
+  // 自绘纸带打印机。各视图使用同一张示意图，不遮挡实际文本。
+  const printer = `<svg class="machine" viewBox="0 0 340 256" aria-hidden="true">
+    <defs>
+      <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c6cbd1"/></linearGradient>
+      <linearGradient id="steel" x2=".2" y2="1"><stop stop-color="#969fa6"/><stop offset=".5" stop-color="#383f47"/><stop offset="1" stop-color="#14191f"/></linearGradient>
+      <linearGradient id="roll" x2=".5" y2="1"><stop stop-color="#c0c6c9"/><stop offset=".3" stop-color="#fff"/><stop offset=".8" stop-color="#f9faf7"/><stop offset="1" stop-color="#aeb5bb"/></linearGradient>
+      <pattern id="code" width="9" height="12" patternUnits="userSpaceOnUse"><path d="M0 0v12m3 0V0m2 0v12M8 0v12" stroke="#181c20" stroke-width="1.4"/></pattern>
+    </defs>
+    <g transform="translate(32 100) skewY(12)">
+      <path d="M1 53L221 53V105L1 105Z" fill="#14191e"/>
+      <path d="M221 105L288 49V-8L221 55Z" fill="#252b31"/>
+      <path d="M5 48L70 -8H286L219 49Z" fill="#5e6870"/>
+      <rect x="3" y="41" width="218" height="54" fill="url(#face)" rx="4"/>
+      <path d="M221 43L286 -10V39L221 95Z" fill="#858f99"/>
+      <path d="M3 44L70 -13H286L221 44Z" fill="#eff1f2"/>
+      <path d="M12 35L68 -9H269L215 35Z" fill="#191c21"/>
+      <path d="M17 33L64 -6H267L217 33Z" fill="url(#steel)"/>
+      <rect x="12" y="52" width="198" height="36" fill="#20272d" rx="4"/>
+      <rect x="16" y="55" width="134" height="30" fill="#0e1417" rx="3"/>
+      <text x="22" y="77" fill="#ffe600" font-size="18" font-weight="750">CN</text>
+      <path d="M56 71H68l7 -5 10 12 9 -16 11 10h36" stroke="#f9e300" stroke-width="2" fill="none"/>
+      <circle cx="185" cy="70" r="15" fill="#070a0e"/><circle cx="185" cy="68" r="12" fill="#ffdf00"/>
+      <path d="M179 68h12m-6 -6v12" stroke="#171b1f" stroke-width="2.6"/>
+      <path d="M229 46L277 6V32L229 72Z" fill="#22282f"/>
+      ${Array.from({length:8},(_,i)=>`<path d="M${233+i*5} ${47-i*4.2}v17" stroke="#626c76" stroke-width="2"/>`).join('')}
+      <path d="M6 99H213" stroke="#67727b" stroke-width="2"/>
+      <path d="M22 25V-40L70 -67H243V-6L208 25Z" fill="#282e36"/>
+      <path d="M44 16L82 -45H264L228 12Z" fill="#11171e"/>
+      <path d="M44 10Q48 -8 45 -48Q41 -95 80 -95H249Q271 -92 269 -70Q267 -51 226 -49V10Z" fill="url(#roll)"/>
+      <ellipse cx="252" cy="-71" rx="23" ry="25" fill="#a8b0b6"/><ellipse cx="254" cy="-72" rx="18" ry="22" fill="#1b2229"/>
+      <ellipse cx="257" cy="-73" rx="10" ry="13" fill="#ffdf00"/>
+      <path d="M66 -31H211M66 -22H182M66 -13H203" stroke="#a1a9ad" stroke-width="2"/>
+      <text x="63" y="-46" fill="#171d22" font-size="20" font-weight="800">CLIP</text>
+      <rect x="120" y="-60" width="55" height="14" fill="url(#code)"/>
+      <rect x="184" y="-63" width="32" height="20" fill="#ffde00"/><text x="191" y="-48" font-size="15" font-weight="800">01</text>
+      <path d="M19 20V-18L28 -26H45V21M224 20V-22L245 -39H262V-8Z" fill="url(#steel)" stroke="#14191d" stroke-width="3"/>
+      <rect x="23" y="5" width="217" height="17" fill="#10151a" rx="6"/><rect x="28" y="7" width="205" height="9" rx="4" fill="url(#steel)"/>
+      <rect x="31" y="4" width="14" height="18" fill="#ffde00"/><rect x="214" y="4" width="14" height="18" fill="#ffde00"/>
+    </g></svg>`;
+  const display = (label, id = 0) => `<div class="display"><strong>${label}</strong>${printer.replaceAll('id="', 'id="p' + id).replaceAll('url(#', 'url(#p' + id)}</div>`;
+  const tool = (k,t='') => `<span class="tool ${t?'':'sq'}">${icon(k)}${t}</span>`;
+  const logo = `<div class="row logo"><span class="mark">${icon('copy')}</span>ClipNote</div>`;
+  const utility = `<div class="bar end">${tool('plugin','插件')}<span class="tool">设置</span></div>`;
+  const sync = '<span class="sync">同步在线　 /　 工作电脑</span>';
+  const list = ['项目摘录','常用链接','临时中转','读书笔记','私人备忘'];
+  const boards = `<div class="row search">${icon('search')}搜索剪切板</div>` + list.map((name,i)=>`
+    <div class="board ${i?'':'active'}"><b>0${i+1}</b>${name}${i===4?icon('hide'):i?'':icon('pin')}
+    <small class="end">${['14:32','12:15','昨天','12/29','12/27'][i]}　·　${[5,16,2,8,4][i]} 条</small></div>`).join('');
+  const create = `<div class="push action">${icon('add')}新建剪切板</div>`;
+  const heading = `<div class="row heading"><h1>项目摘录</h1>${icon('copy')}<small>05 条</small>
+    <div class="end bar">${tool('pin')}${tool('search','检查重复')}${tool('info')}<span class="tool sq">•••</span></div></div>`;
+  const feed = phone => '<div class="feed col">'+entries.map(([time,device,text],i)=>`
+    <div class="entry ${i===3&&!phone?'focus':''}"><b>0${i+1}</b><div class="text"><p>${text}</p><small>${time}　/　${device}</small></div>
+    <div class="copy row">${i===3&&!phone?'<div class="bar">'+['plugin','edit','move','delete'].map(k=>tool(k)).join('')+'</div>':''}${tool('copy')}</div></div>`).join('')+'</div>';
+  const add = '<span class="action">＋ 添加</span>';
+  const compose = `<div class="compose"><div class="row">输入或粘贴文本 <div class="end">${tool('up')}</div></div>
+    <div class="row"><small>Enter 添加　 ·　 Shift + Enter 换行</small><div class="end">${add}</div></div></div>`;
+  const tabs = (compact=false) => list.slice(0,compact?4:5).map((v,i)=>`<span class="tab ${i?'':'active'}"><b>0${i+1}</b>${v}</span>`).join('');
+  const a = () => `<aside class="rail col paper">${logo}${display('LOG')}
+    <div class="row"><i class="signal"></i><h3>剪切板</h3><small>05</small><span class="end">${icon('rail')}</span></div>
+    ${boards}${create}</aside><section class="desk col">
+    <div class="row">${sync}${utility}</div>${heading}${feed(false)}${compose}</section>`;
+  const b = () => `<section class="history night col"><div class="row">${logo}<span class="end">${sync}</span></div>
+    ${heading}${feed(false)}<div class="bar">${tabs(true)}${tool('menu','全部')}${tool('add')}</div></section>
+    <div class="divider"></div><section class="side paper col">
+      <div class="row">${tool('search','切换剪切板')}${utility}</div>
+      ${display('IN') }<div class="row"><i class="signal"></i>写入　/　项目摘录</div>
+      <h1 style="margin:10px 0 0">添加文本</h1>
+      <div class="compose"><div class="row">输入或粘贴文本 <span class="end">${tool('up')}</span></div>
+      <small>Enter 添加　 ·　 Shift + Enter 换行</small></div><div class="push"></div>${add}</section>`;
+  const c = () => `<section class="col" style="width:100%">
+    <div class="panorama paper">${display('01')}<div class="row">${logo}${utility}</div>
+      <div class="row" style="margin-top:28px"><h1>项目摘录</h1>${icon('copy')}<span class="signal"></span>05 条<div class="end">${sync}</div></div></div>
+    <div class="wide col" style="flex:1">
+      <div class="bar strip">${tool('search','全部剪切板')}${tabs()}${tool('add')}　${tool('pin')}${tool('info')}<span class="tool sq">•••</span></div>
+      ${feed(false)}
+      <div class="row compose">输入或粘贴文本 <small class="end">Enter 添加　·　Shift + Enter 换行</small>${tool('up')}${add}</div>
+    </div></section>`;
+  const phone = i => `<div class="phone col"><div class="paper" style="padding:16px;height:158px;position:relative">
+      ${display('01',i)}<div class="row">${tool('menu')}<span class="sync">同步在线</span><span class="end">${tool('info')}</span></div>
+      <div class="row" style="margin-top:24px"><h1>项目摘录</h1><small>05 条</small>•••</div></div>
+      ${feed(true)}<div class="row compose">输入或粘贴文本<span class="end">${add}</span></div>
+      <div class="bar" style="padding:0 14px 14px"><span class="tab active">剪切板</span><span class="tab">插件</span><span class="tab">设置</span></div>
+      ${i===1?`<div class="paper col" style="position:absolute;inset:0 44px 0 0;padding:20px;box-shadow:60px 0 #0005"><div class="row"><h2>剪切板</h2><span class="end">${tool('close')}</span></div>${boards}${create}</div>`:''}
+      ${i===2?`<div class="sheet"><h2>条目操作</h2>${['复制','插件','编辑','转移','删除'].map((v,j)=>`<div class="row" style="border-bottom:1px solid #ddd;color:${j===4?'#ad3030':'inherit'}">${icon(['copy','plugin','edit','move','delete'][j])}${v}</div>`).join('')}<div class="action" style="margin-top:18px">取消</div></div>`:''}
+    </div>`;
+  const views = [
+    ['A　纸带随记',a,'左侧固定剪切板，右侧独立滚动。常用板多时可收起插图，优先保留列表高度。'],
+    ['B　双区终端',b,'左侧查阅，右侧持续输入，底部快速切板。适合一边参考历史一边整理长文本。'],
+    ['C　横向索引',c,'常用板横向直达，全部剪切板中可搜索和新建。向上翻阅历史时，页眉收为单行。'],
+    ['D　触屏布局',()=>'<div class="row" style="justify-content:space-evenly;background:#d6d8da;width:100%">'+[0,1,2].map(phone).join('')+'</div>','浏览与复制　 /　 切换剪切板　 /　 长按操作。三种桌面布局均可配合此触屏布局。'],
+  ];
+  const main = document.querySelector('main');
+  function resize() {
+    const scale = Math.min(1,(innerWidth-16)/1280);
+    main.style.transform = 'scale('+scale+')';
+    document.querySelector('#wrap').style.cssText = 'width:'+1280*scale+'px;height:'+800*scale+'px;overflow:hidden';
+  }
+  function show() {
+    const [title,render,note] = views[Number(location.hash.slice(1))-1] || views[0];
+    document.querySelector('nav').innerHTML = '<b>剪记　/　布局对比</b>'+views.map(([v],i)=>`<a class="${v===title?'active':''}" href="#${i+1}">${v}</a>`).join('');
+    const toggle = document.createElement('button');
+    const updateLabel = () => {
+      toggle.textContent = main.classList.contains('simple') ? '显示插图' : '隐藏插图';
+    };
+    toggle.onclick = () => {
+      main.classList.toggle('simple');
+      updateLabel();
+    };
+    updateLabel();
+    document.querySelector('nav').append(toggle);
+    main.innerHTML = render();
+    document.querySelector('footer').textContent = note+'　静态草稿 · 示例数据';
+    resize();
+  }
+  window.onhashchange = show;
+  window.onresize = resize;
+  show();
+</script>
+</html>
