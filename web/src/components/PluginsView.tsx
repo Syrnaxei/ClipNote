@@ -1,3 +1,4 @@
+import Brand from './Brand';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './PluginsView.css';
 import PopConfirm from './PopConfirm';
@@ -199,7 +200,9 @@ function PluginsView({ onBack }: PluginsViewProps) {
 
   return (
     <div className="plugins">
-      <div className="plugins-container">
+      <aside className="plugins-rail paper-rail">
+        <div className="rail-brand">
+          <Brand />
         <button className="plugins-back" onClick={onBack}>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -208,187 +211,183 @@ function PluginsView({ onBack }: PluginsViewProps) {
           返回
         </button>
 
-        <div className="plugins-head">
-          <div>
-            <span className="eyebrow">// PLUGINS</span>
-            <h1 className="plugins-title">插件管理</h1>
-            <p className="plugins-sub">
-              {loaded ? `${plugins.length} 个插件 · 按类型分区，启用后分别作用于条目与选区工具栏` : '加载中...'}
-            </p>
-          </div>
-          <button
-            className="plugins-import-button"
-            disabled={busy}
-            onClick={() => fileRef.current?.click()}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            导入 .CVT 插件
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".cvt,text/plain"
-            style={{ display: 'none' }}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) handleImport(file);
-            }}
-          />
         </div>
-
+        <div className="cartridge" aria-hidden="true">
+          <strong>.CVT</strong>
+          <img src={new URL('./cartridge.svg', import.meta.url).href} alt="" />
+        </div>
         {error && (
           <div className="plugins-error" role="alert">
             {error}
           </div>
         )}
 
-        <div className="plugins-layout">
-          <div className="plugins-master">
-            {loaded && plugins.length === 0 ? (
-              <div className="plugins-empty">
-                <p>还没有插件</p>
-                <p>导入 .CVT 文件，然后选择需要启用的插件</p>
-              </div>
-            ) : (
-              PLUGIN_SECTIONS.map((section) => {
-                const list = plugins.filter((p) => p.type === section.type);
-                if (list.length === 0) return null;
-                return (
-                  <div key={section.type} className="plugins-section">
-                    <div className="plugins-section-head">
-                      <span className="plugins-section-label">{section.label}</span>
-                      <span className="plugins-section-desc">{section.desc}</span>
-                    </div>
-                    {list.map((p) => (
-                      <button
-                        key={p.id}
-                        className={`plugins-master-item ${p.id === selectedId ? 'selected' : ''}`}
-                        onClick={() => setSelectedId(p.id)}
-                      >
-                        <span className="plugins-master-name">
-                          {p.name}
-                          {p.enabled && <span className="plugins-tag">启用中</span>}
-                        </span>
-                        <span className="plugins-master-desc">{p.description}</span>
-                        <span className="plugins-master-meta">
-                          <span className={`plugins-dot ${p.enabled ? 'on' : 'off'}`} />
-                          <span>v{p.version}</span>
-                          <span>{p.author}</span>
-                        </span>
-                      </button>
-                    ))}
+        <div className="plugins-master">
+          {loaded && plugins.length === 0 ? (
+            <div className="plugins-empty">
+              <p>还没有插件</p>
+              <p>导入 .CVT 文件，然后选择需要启用的插件</p>
+            </div>
+          ) : (
+            PLUGIN_SECTIONS.map((section) => {
+              const list = plugins.filter((p) => p.type === section.type);
+              if (list.length === 0) return null;
+              return (
+                <div key={section.type} className="plugins-section">
+                  <div className="plugins-section-head">
+                    <span className="plugins-section-label">{section.label}</span>
+                    <span className="plugins-section-desc">{section.desc}</span>
                   </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="plugins-detail">
-            {selected ? (
-              <>
-                <div className="plugins-card">
-                  <div className="plugins-detail-head">
-                    <div>
-                      <div className="plugins-title-group">
-                        <h2 className="plugins-detail-title">{selected.name}</h2>
-                        <button
-                          className={`plugins-copy-button ${nameCopied ? 'copied' : ''}`}
-                          onClick={doCopyName}
-                          title={nameCopied ? '已复制' : '复制名称'}
-                        >
-                          {nameCopied ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                          )}
-                        </button>
-                      </div>
-                      <div className="plugins-author-line">
-                        <PluginAvatar key={selected.id} plugin={selected} />
-                        <span className="plugins-author-name">{selected.author}</span>
-                        {selected.github_url && (
-                          <a
-                            className="plugins-github-link"
-                            href={selected.github_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            title="GitHub 主页"
-                            aria-label={`查看 ${selected.author} 的 GitHub 主页`}
-                          >
-                            {GITHUB_MARK}
-                          </a>
-                        )}
-                        <span className="plugins-version">v{selected.version}</span>
-                      </div>
-                    </div>
-                    {selected.enabled && <span className="plugins-tag">启用中</span>}
-                  </div>
-
-                  <p className="plugins-description">{selected.description}</p>
-
-                  {selected.type === 'selection-toolbar' && (
-                    <div className="plugins-toolbar-meta">
-                      <div className="plugins-toolbar-meta-row">
-                        <span className="plugins-toolbar-meta-label">按钮名称</span>
-                        <span>{selected.button_name}</span>
-                      </div>
-                      <div className="plugins-toolbar-meta-row">
-                        <span className="plugins-toolbar-meta-label">匹配正则</span>
-                        <code className="plugins-toolbar-regex">{selected.regex}</code>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="plugins-divider" />
-
-                  <div className="plugins-switch-row">
-                    <div>
-                      <span className="plugins-switch-label">启用插件</span>
-                      <span className="plugins-switch-hint">
-                        {PLUGIN_SECTIONS.find((s) => s.type === selected.type)?.switchHint}
-                      </span>
-                    </div>
+                  {list.map((p) => (
                     <button
-                      className={`toggle-switch ${selected.enabled ? 'on' : ''}`}
-                      role="switch"
-                      aria-checked={selected.enabled}
-                      aria-label="启用插件"
-                      disabled={busy}
-                      onClick={handleToggleEnabled}
+                      key={p.id}
+                      className={`plugins-master-item ${p.id === selectedId ? 'selected' : ''}`}
+                      aria-pressed={p.id === selectedId}
+                      onClick={() => setSelectedId(p.id)}
                     >
-                      <span className="toggle-knob" />
+                      <span className="plugins-master-name">
+                        {p.name}
+                        <small>{p.enabled ? '◆ 启用中' : '已停用'}</small>
+                      </span>
+                      <span className="plugins-master-meta">
+                        <span>v{p.version}</span>
+                        <span>{p.author}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        <button
+          className="plugins-import-button"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          导入 .CVT 插件
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".cvt,text/plain"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleImport(file);
+          }}
+        />
+      </aside>
+      <div className="plugins-detail">
+        <div className="plugins-head">
+          <h1>插件管理 <span className="eyebrow">// PLUGINS</span></h1>
+          <span>{loaded ? `已安装 ${plugins.length} 个　/　已启用 ${plugins.filter(p => p.enabled).length} 个` : '加载中…'}</span>
+        </div>
+        {selected ? (
+          <>
+            <div key={selected.id} className="plugins-card">
+              <div className="plugins-detail-head">
+                <div>
+                  <div className="plugins-title-group">
+                    <h2 className="plugins-detail-title">{selected.name}</h2>
+                    <button
+                      className={`plugins-copy-button ${nameCopied ? 'copied' : ''}`}
+                      onClick={doCopyName}
+                      title={nameCopied ? '已复制' : '复制名称'}
+                    >
+                      {nameCopied ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      )}
                     </button>
                   </div>
-
-                  <div className="plugins-detail-actions">
-                    <PopConfirm title={`确定删除插件「${selected.name}」？`} onConfirm={handleDelete}>
-                      <button className="plugins-delete-button" disabled={busy}>
-                        删除插件
-                      </button>
-                    </PopConfirm>
+                  <div className="plugins-author-line">
+                    <PluginAvatar key={selected.id} plugin={selected} />
+                    <span className="plugins-author-name">{selected.author}</span>
+                    {selected.github_url && (
+                      <a
+                        className="plugins-github-link"
+                        href={selected.github_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="GitHub 主页"
+                        aria-label={`查看 ${selected.author} 的 GitHub 主页`}
+                      >
+                        {GITHUB_MARK}
+                      </a>
+                    )}
+                    <span className="plugins-version">v{selected.version}</span>
                   </div>
                 </div>
-
-                <pre className="plugins-code">{selected.code}</pre>
-              </>
-            ) : (
-              loaded && plugins.length > 0 && (
-                <div className="plugins-empty">
-                  <p>选择插件查看详情</p>
+                <div className="plugins-switch-row">
+                  <div>
+                    <span className="plugins-switch-label">启用插件</span>
+                    <span className="plugins-switch-hint">
+                      {PLUGIN_SECTIONS.find((s) => s.type === selected.type)?.switchHint}
+                    </span>
+                  </div>
+                  <button
+                    className={`toggle-switch ${selected.enabled ? 'on' : ''}`}
+                    role="switch"
+                    aria-checked={selected.enabled}
+                    aria-label="启用插件"
+                    disabled={busy}
+                    onClick={handleToggleEnabled}
+                  >
+                    <span className="toggle-knob" />
+                  </button>
                 </div>
-              )
-            )}
-          </div>
-        </div>
+              </div>
+
+              <p className="plugins-description">{selected.description}</p>
+
+              {selected.type === 'selection-toolbar' && (
+                <div className="plugins-toolbar-meta">
+                  <div className="plugins-toolbar-meta-row">
+                    <span className="plugins-toolbar-meta-label">按钮名称</span>
+                    <span>{selected.button_name}</span>
+                  </div>
+                  <div className="plugins-toolbar-meta-row">
+                    <span className="plugins-toolbar-meta-label">匹配正则</span>
+                    <code className="plugins-toolbar-regex">{selected.regex}</code>
+                  </div>
+                </div>
+              )}
+
+              <div className="code-heading">插件代码 <span>{selected.id}.cvt</span></div>
+              <pre className="plugins-code">{selected.code}</pre>
+              <p className="plugins-switch-hint">插件在 Worker 中运行，可以访问网络。请核对来源和代码后再启用。</p>
+              <div className="plugins-divider" />
+              <div className="plugins-detail-actions">
+                <code>插件 ID　{selected.id}</code>
+                <PopConfirm title={`确定删除插件「${selected.name}」？`} onConfirm={handleDelete}>
+                  <button className="plugins-delete-button" disabled={busy}>
+                    删除插件
+                  </button>
+                </PopConfirm>
+              </div>
+            </div>
+
+          </>
+        ) : (
+          loaded && (
+            <div className="plugins-empty">
+              <p>{plugins.length ? '选择插件查看详情' : '导入插件后，可以在此检查代码、查看作者并启用插件。'}</p>
+            </div>
+          )
+        )}
       </div>
       {conflict && (
         <div

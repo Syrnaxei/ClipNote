@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 146">
+  <defs>
+    <linearGradient id="lid" x2="0.2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#59626b"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+  </defs>
+  <g transform="translate(15 13) skewY(12)">
+    <path fill="#12191f" d="M0 30H139V98H0Z"/>
+    <path fill="url(#edge)" d="M139 30L176 -4V64L139 98Z"/>
+    <path fill="url(#lid)" d="M0 30L37 -4H176L139 30Z"/>
+    <path fill="#42494f" d="M9 26L36 1H163L137 26Z"/>
+    <path fill="#a6aeb5" d="M13 23L35 3H156L135 23Z"/>
+    <path fill="#ffea00" d="M0 33H139V87H0Z"/>
+    <path fill="#171b22" d="M8 38H130V82H8Z"/>
+    <path d="M19 57L28 48M19 57L28 66M45 57L36 48M45 57L36 66" stroke="#ffea00" stroke-width="3" fill="none"/>
+    <text x="56" y="65" fill="#fcfcf9" font-size="22" font-weight="800">CVT</text>
+    <path d="M100 45H123V71H100Z" fill="#343a42"/>
+    <path stroke="#ffea00" stroke-width="2" d="M105 49V67M109 49V67M116 49V67M119 49V67"/>
+    <path fill="#9da5ac" d="M139 30L176 -4V50L139 87Z"/>
+    <path fill="#383f49" d="M145 35L171 10V41L145 67Z"/>
+    <path stroke="#161b20" stroke-width="3" d="M149 36V59M155 30V53M161 24V47M167 18V41"/>
+  </g>
+</svg>
