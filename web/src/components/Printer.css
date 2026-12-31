@@ -1,0 +1,27 @@
+.printer-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+  user-select: none;
+}
+
+.printer-stage strong {
+  position: absolute;
+  top: 0;
+  font-size: min(36cqw, 46cqh);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 125%;
+  color: var(--text-3);
+  opacity: .42;
+  letter-spacing: -.06em;
+  mask-image: linear-gradient(black, transparent);
+}
+
+.printer {
+  width: min(94cqw, 114cqh);
+  margin-top: 8cqh;
+  filter: drop-shadow(0 14px 12px #151e2a35);
+}

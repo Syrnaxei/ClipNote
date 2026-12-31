@@ -1,5 +1,6 @@
 import ClipboardCreateModal from './components/ClipboardCreateModal';
 import Brand from './components/Brand';
+import Printer from './components/Printer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './App.css';
 import Header from './components/Header';
@@ -41,6 +42,7 @@ function initialTheme(): Theme {
 }
 
 function KeyGate({ onAuthed }: { onAuthed: () => void }) {
+  const [visible, setVisible] = useState(false);
   const [key, setKey] = useState('');
   const [error, setError] = useState('');
 
@@ -60,26 +62,41 @@ function KeyGate({ onAuthed }: { onAuthed: () => void }) {
   return (
     <div className="key-gate">
       <form className="key-gate-card" onSubmit={submit}>
-        <div className="gate-identity">
+        <div className="gate-identity paper-rail">
           <Brand />
+          <Printer />
           <div className="gate-caption">剪记 <span>跨设备文本同步</span></div>
         </div>
         <div className="gate-access">
-          <span className="eyebrow">// ACCESS</span>
+          <span className="eyebrow">DEVICE ACCESS</span>
           <h1>连接剪切板</h1>
+          <p>输入服务端的 API Key，访问你的剪切板。</p>
           <label htmlFor="access-key">API Key</label>
-          <input
-            type="password"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            id="access-key"
-            autoComplete="current-password"
-            placeholder="请输入服务端密钥"
-            autoFocus
-          />
-          {error && <div className="key-gate-error">{error}</div>}
+          <div className="gate-key">
+            <input
+              type={visible ? 'text' : 'password'}
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              id="access-key"
+              autoComplete="current-password"
+              placeholder="请输入服务端密钥"
+              autoFocus
+            />
+            <button
+              type="button"
+              aria-label={visible ? '隐藏密钥' : '显示密钥'}
+              onClick={() => setVisible((value) => !value)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {!visible && <path d="M3 3L21 21" />}
+              </svg>
+            </button>
+          </div>
+          {error && <div className="key-gate-error" role="alert">{error}</div>}
           <button type="submit" disabled={!key.trim()}>
-            <span>进入</span>
+            <span>进入剪记　→</span>
           </button>
         </div>
       </form>

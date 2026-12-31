@@ -38,6 +38,11 @@ code {
 
 :root {
   --font-text: 'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --sheet: #fbfbf8;
+  --paper-top: #f6f6f2ed;
+  --paper-base: #e2e6e9cf;
+  --rail-width: clamp(242px, 30vw, 410px);
+  --rail-pad: clamp(16px, 2.65vw, 40px);
   --bg: #efefef;
   --surface: #fff;
   --surface-2: #e6e6e6;
@@ -47,7 +52,7 @@ code {
   --text: #141414;
   --text-2: #484848;
   --text-3: #646464;
-  --accent: #f2e200;
+  --accent: #ffea00;
   --accent-hover: #fffa00;
   --accent-soft: #fff8aa;
   --accent-ink: #664f00;
@@ -84,6 +89,9 @@ code {
 }
 
 :root[data-theme='dark'] {
+  --sheet: #1b1e21;
+  --paper-top: #292e33f5;
+  --paper-base: #202428e8;
   --bg: #161616;
   --surface: #232323;
   --surface-2: #303030;
@@ -211,76 +219,116 @@ a:focus-visible,
   color: var(--text-3);
 }
 
-.key-gate {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  padding: 20px;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--bg) 72%, transparent), var(--bg) 65%), url('./terrain.svg') left center / cover;
+/* 侧栏与连接页使用相同的打孔纸边缘。 */
+.paper-rail {
+  position: relative;
+  background: radial-gradient(#242b3912 .75px, transparent .9px) 0 0 / 6px 6px,
+    linear-gradient(135deg, var(--paper-top), var(--paper-base)), url('./terrain.svg') center / cover, #eee;
+}
+
+.paper-rail::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 16px;
+  background: var(--sheet);
+  mask: radial-gradient(circle at 8px 14px, transparent 4px, black 4.5px) 0 0 / 16px 28px;
+  pointer-events: none;
+}
+
+.paper-rail .brand {
+  color: var(--text);
+  font-size: clamp(21px, 2.1vw, 29px);
+}
+
+.gate-caption::before, .gate-access .eyebrow::before, .board-index::before {
+  content: '';
+  display: inline-block;
+  width: 26px;
+  height: 12px;
+  background: repeating-linear-gradient(115deg, #171b20 0 3px, var(--accent) 3px 6px);
 }
 
 .key-gate-card {
-  display: flex;
-  flex-wrap: wrap;
-  width: min(880px, 100%);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  box-shadow: 0 12px 48px #0002;
-  background: var(--surface);
+  display: grid;
+  grid-template-columns: 54fr 46fr;
+  min-height: 100dvh;
+  background: var(--sheet);
   color: var(--text);
 }
 
 .gate-identity, .gate-access {
-  flex: 1 1 330px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(28px, 5vw, 62px) clamp(24px, 4vw, 50px);
+  padding: clamp(26px, 4vw, 68px);
 }
 
 .gate-identity {
-  color: white;
-  background: linear-gradient(150deg, #161616e6, #16161677), url('./terrain.svg') center / cover, #161616;
-  border-top: 5px solid var(--accent);
+  justify-content: space-between;
 }
 
-.gate-identity .brand {
-  font-size: clamp(28px, 5.2vw, 46px);
+.gate-identity .printer-stage {
+  height: min(56vh, 43vw);
+  transform: rotate(-4deg);
 }
 
 .gate-caption {
   display: flex;
-  gap: 16px;
-  margin-top: 24px;
-  font-size: 14px;
-  letter-spacing: .15em;
+  align-items: center;
+  gap: 14px;
+  font-weight: 600;
+  letter-spacing: .1em;
 }
 
 .gate-caption span {
-  padding-left: 16px;
-  border-left: 1px solid #888;
-  color: #ccc;
+  border-left: 1px solid var(--border-strong);
+  padding-left: 14px;
+}
+
+.gate-access {
+  width: min(100%, 590px);
+  margin: auto;
 }
 
 .gate-access h1 {
-  margin: 6px 0 28px;
-  font-size: 30px;
+  margin: 14px 0 0;
+  font-size: clamp(30px, 3.3vw, 46px);
+}
+
+.gate-access p {
+  margin: 12px 0 40px;
+  color: var(--text-2);
 }
 
 .gate-access label {
   font-weight: 600;
-  font-size: 14px;
 }
 
-.gate-access input {
-  padding: 12px;
-  margin-top: 6px;
+.gate-key {
+  display: flex;
+  margin-top: 8px;
+  background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-btn);
-  background-color: var(--bg);
-  color: var(--text);
+}
+
+.gate-key input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: inherit;
   font-size: 16px;
+  padding: 14px;
+}
+
+.gate-key button {
+  width: 48px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-2);
 }
 
 .key-gate-error {
@@ -289,29 +337,58 @@ a:focus-visible,
   font-size: 14px;
 }
 
-.gate-access button {
-  height: 48px;
-  margin-top: 24px;
+.gate-access button[type='submit'] {
+  height: 54px;
+  margin-top: 26px;
   background: var(--accent);
   color: var(--on-accent);
   border: none;
+  font-weight: 700;
   font-size: 16px;
   cursor: pointer;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);
+}
+
+.gate-access button[type='submit']:enabled:hover {
+  background: var(--accent-hover);
 }
 
 .gate-access button:disabled {
-  opacity: .6;
+  opacity: .65;
   cursor: not-allowed;
 }
 
-.gate-access button, .add-item-button {
+@media (max-width: 760px) {
+  .key-gate-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .gate-identity {
+    padding-bottom: 0;
+  }
+
+  .gate-identity::after, .gate-caption {
+    display: none;
+  }
+
+  .gate-identity .printer-stage {
+    height: clamp(120px, 25dvh, 220px);
+  }
+
+  .gate-access p {
+    margin-bottom: 22px;
+  }
+}
+
+.add-item-button {
   position: relative;
   border-radius: 2px;
   font-weight: 700;
   transition: background-color .2s, border-radius .2s var(--ease-paper);
 }
 
-.gate-access button::before, .add-item-button::before {
+.add-item-button::before {
   content: '';
   position: absolute;
   top: calc(50% - 7px);
@@ -323,22 +400,22 @@ a:focus-visible,
   transition: clip-path .2s var(--ease-paper), transform .2s var(--ease-paper);
 }
 
-:is(.gate-access button, .add-item-button):enabled:hover {
+.add-item-button:enabled:hover {
   border-radius: 6px;
   background-color: var(--accent-hover);
 }
 
-:is(.gate-access button, .add-item-button):enabled:hover::before {
+.add-item-button:enabled:hover::before {
   clip-path: polygon(0 0, 0 0, 100% 50%, 0 100%, 0 100%);
   transform: translateX(3px);
 }
 
-:is(.gate-access button, .add-item-button) span {
+.add-item-button span {
   display: inline-block;
   transition: transform .2s var(--ease-paper);
 }
 
-:is(.gate-access button, .add-item-button):enabled:hover span {
+.add-item-button:enabled:hover span {
   transform: translateX(7px);
 }
 
