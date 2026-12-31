@@ -1,14 +1,30 @@
-/* 保持插图自身尺寸稳定，收回占位的同时等比缩小，避免内部图形被挤压。 */
+/* 斜边与列表共用一条时间曲线，反向滚动时从当前位置折返。 */
 .paper-rail > :is(.printer-stage, .mixer, .cartridge) {
+  --travel: 320ms;
+  --stop: var(--ease-paper);
   height: var(--art-height);
-  transform-origin: center top;
   pointer-events: none;
-  transition: margin-bottom 300ms var(--ease-paper), transform 300ms var(--ease-paper),
-    opacity 180ms ease;
+  clip-path: polygon(-20% 0%, 120% 0%, 120% 112%, -20% 126%);
+  transition: margin-bottom var(--travel) var(--stop), clip-path var(--travel) var(--stop);
+}
+
+/* 背景字样先退，设备沿滚动方向轻推，独立于打印机内部的走纸动画。 */
+.paper-rail > :is(.printer-stage, .mixer, .cartridge) > * {
+  transition: translate var(--travel) var(--stop), scale var(--travel) var(--stop);
 }
 
 .paper-rail[data-folded=true] > :is(.printer-stage, .mixer, .cartridge) {
+  --travel: 240ms;
+  --stop: var(--ease-shift);
   margin-bottom: calc(16px - var(--art-height));
-  transform: scale(.42);
-  opacity: 0;
+  clip-path: polygon(-20% 0%, 120% 0%, 120% 0%, -20% 0%);
+}
+
+.paper-rail[data-folded=true] > :is(.printer-stage, .mixer, .cartridge) > :first-child {
+  translate: 0 -80%;
+}
+
+.paper-rail[data-folded=true] > :is(.printer-stage, .mixer, .cartridge) > :last-child {
+  translate: 0 -18%;
+  scale: .94;
 }

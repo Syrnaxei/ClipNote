@@ -561,8 +561,6 @@ function App() {
         <div className="main-container">
           <Sidebar
             printer={printer}
-            reduced={reduced}
-            onToggleMotion={() => setReduced(v => !v)}
             clipboards={clipboards}
             activeId={activeId}
             collapsed={!sidebarOpen}

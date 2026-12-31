@@ -8,8 +8,6 @@ import './Sidebar.css';
 
 interface SidebarProps {
   printer: Ref<PrinterHandle>;
-  reduced: boolean;
-  onToggleMotion: () => void;
   clipboards: Clipboard[];
   activeId: number | null;
   collapsed: boolean;
@@ -20,7 +18,7 @@ interface SidebarProps {
 }
 
 function Sidebar({
-  printer, reduced, onToggleMotion,
+  printer,
   clipboards,
   activeId,
   collapsed,
@@ -57,9 +55,6 @@ function Sidebar({
         <IllustratedRail className="sidebar-inner">
         <div className="rail-brand">
           <Brand />
-          <button className="motion-switch" aria-pressed={reduced} onClick={onToggleMotion}>
-            {reduced ? '恢复动效' : '减少动效'}
-          </button>
         </div>
         <Printer ref={printer} number={activeIndex < 0 ? '–' : String(activeIndex + 1).padStart(2, '0')} />
         <div className="board-index">

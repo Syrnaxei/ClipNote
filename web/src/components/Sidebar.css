@@ -408,19 +408,6 @@ html.mobile .sidebar-backdrop.is-open {
   justify-content: space-between;
 }
 
-.motion-switch {
-  padding: 6px 9px;
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  font-size: 12px;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.motion-switch:is(:hover, [aria-pressed=true]) {
-  background: var(--surface);
-}
-
 .sidebar-inner .printer-stage {
   flex-shrink: 0;
   --art-height: clamp(120px, 29vh, 290px);
@@ -447,7 +434,6 @@ html.mobile .sidebar-backdrop.is-open {
 
 @media (max-width: 940px) {
   .paper-rail .brand { font-size: 17px; }
-  .motion-switch { padding-inline: 4px; }
   .clipboard-info { display: block; }
   .clipboard-meta { flex-wrap: nowrap; }
   .clipboard-name { margin: 0; }
@@ -462,7 +448,7 @@ html.mobile .sidebar-backdrop.is-open {
 }
 
 @media (max-width: 620px) {
-  html:not(.mobile) .rail-brand .brand { display: none; }
+  html:not(.mobile) .sidebar-inner .rail-brand { display: none; }
   html:not(.mobile) .sidebar-inner { padding-right: 17px; }
   html:not(.mobile) .clipboard-card { padding-inline: 12px 4px; }
   html:not(.mobile) .board-index { font-size: 15px; gap: 5px; }
