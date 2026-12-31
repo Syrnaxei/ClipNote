@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剪记 · 布局草稿</title>
+<style>
+  @font-face { font-family: Saira; src: url('../../web/public/fonts/Saira-var.woff2'); font-weight: 400 800; font-stretch: 100% 125%; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ddd; color: #171717; font: 15px/1.55 Saira, 'PingFang SC', sans-serif; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+  nav, header, .row, .btn, .circle, .dock, .tools, .board, .field, .tabs, .chip { display: flex; align-items: center; gap: 12px; }
+  nav { padding: 16px; justify-content: center; flex-wrap: wrap; font-size: 14px; }
+  a { color: inherit; text-decoration: none; }
+  nav a { padding: 7px 14px; border-radius: 3px; }
+  nav a.current { background: #171717; color: white; }
+  #wrap { margin: auto; overflow: hidden; }
+  main { width: 1280px; height: 800px; background: #f2f2f2; transform-origin: top left; }
+  details { max-width: 960px; margin: 0 auto 28px; padding: 16px 24px; background: white; }
+  summary { cursor: pointer; font-weight: 600; }
+  li { margin: 8px 0; }
+  footer { max-width: 1120px; padding: 20px; margin: auto; text-align: center; }
+  header { padding: 0 28px; height: 62px; background: #171717; color: white; }
+  .brand { font-size: 22px; font-weight: 800; font-stretch: 125%; letter-spacing: -.6px; width: 228px; }
+  .mark { width: 30px; height: 30px; background: #f2e200; position: relative; border-radius: 2px; }
+  .mark:before, .mark:after { content: ''; position: absolute; border: 2px solid #111; width: 9px; height: 9px; top: 6px; left: 6px; }
+  .mark:after { top: 11px; left: 11px; background: #f2e200; }
+  .tabs { height: 100%; gap: 4px; color: #bbb; }
+  .tabs a { display: grid; place-items: center; height: 100%; width: 124px; font-weight: 600; }
+  .tabs .current { color: white; box-shadow: inset 0 -4px #f2e200; background: #282828; }
+  .end { margin-left: auto; }
+  .dot { display: inline-block; width: 7px; height: 7px; background: #f2e200; border-radius: 50%; margin-right: 7px; }
+  header small { color: #ddd; }
+  small, .muted { color: #666; font-size: 13px; }
+  .eyebrow { color: #616161; font-size: 11px; font-stretch: 125%; font-weight: 700; letter-spacing: .14em; }
+  .body { height: 738px; display: flex; }
+  .col { display: flex; flex-direction: column; }
+  aside { width: 268px; flex: none; background: #fff; padding: 26px 18px 20px; border-right: 1px solid #ddd; }
+  .field { padding: 11px 14px; border: 1px solid #ccc; background: #fff; border-radius: 3px; color: #666; }
+  .board { padding: 13px 14px; margin-bottom: 3px; border-radius: 3px; }
+  .board.sel { background: #f2e200; color: #111; font-weight: 650; }
+  .sel small { color: #333; }
+  .btn, .circle, .chip { justify-content: center; background: white; border: 1px solid #ccc; border-radius: 3px; font-size: 14px; font-weight: 550; padding: 0 16px; height: 40px; gap: 8px; }
+  .circle { border-radius: 50%; width: 36px; height: 36px; padding: 0; flex: none; }
+  .chip { border-radius: 50px; min-width: 148px; outline: 1px solid #999; outline-offset: 4px; }
+  .yellow { background: #f2e200; color: #111; border: none; font-weight: 700; }
+  .black { background: #202020; color: white; border: none; }
+  .push { margin-top: auto; }
+  h1,h2,h3,p { margin: 0; }
+  h1 { font-size: 28px; letter-spacing: -.5px; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 16px; }
+  .space { flex: 1; padding: 26px 34px; min-width: 0; background: linear-gradient(110deg,#f2f2f2 55%,#f2f2f2dc),url('../../web/src/terrain.svg') center/cover; }
+  .line { border-bottom: 1px solid #ccc; padding-bottom: 19px; }
+  svg { width: 18px; height: 18px; flex: none; }
+  .feed { justify-content: flex-end; flex: 1; }
+  .entry { display: grid; grid-template-columns: 112px 1fr auto; gap: 18px; align-items: start; padding: 18px 20px; background: white; border-bottom: 1px solid #dedede; }
+  .entry p { font: 15px/1.7 'PingFang SC', sans-serif; }
+  .entry.focus { box-shadow: inset 4px 0 #f2e200; background: #fffef2; }
+  .stamp { font-size: 16px; font-weight: 650; }
+  .stamp small { display: block; font-weight: 400; }
+  .tools { gap: 22px; margin-top: 14px; font-size: 13px; color: #505050; }
+  .tools span { display: flex; align-items: center; gap: 5px; }
+  .danger { color: #b32e2e; }
+  .composer { margin-top: 22px; padding: 16px 18px; background: white; border: 1px solid #aaa; border-radius: 4px; }
+  .composer .btn { width: 116px; }
+  .inspector { flex: none; width: 360px; background: #1c1c1c; color: white; padding: 30px 26px; gap: 22px; }
+  .inspector small { color: #bbb; }
+  .inspector .eyebrow { color: #f2e200; }
+  .inspector .field,.inspector .circle { background: #292929; border-color: #555; color: white; }
+  .inspector .line { border-color: #444; }
+  .toggle { width: 44px; height: 24px; border-radius: 20px; background: #d4d4d4; padding: 3px; margin-left: auto; }
+  .toggle:before { display: block; content: ''; background: white; width: 18px; height: 18px; border-radius: 50%; }
+  .toggle.on { background: #f2e200; }
+  .toggle.on:before { background: #181818; margin-left: auto; }
+  .panel { background: white; border: 1px solid #ddd; border-radius: 3px; margin-top: 18px; }
+  .setting { padding: 18px 21px; border-bottom: 1px solid #ddd; }
+  .stripe { padding: 9px 20px; font-size: 13px; font-weight: 650; background: repeating-linear-gradient(-45deg,#0001 0 1px,transparent 1px 5px),#eee; }
+  .phone { width: 390px; height: 776px; background: #f4f4f4; overflow: hidden; position: relative; border-radius: 16px; box-shadow: 0 3px 18px #0001; }
+  .phone header { padding: 0 16px; flex: none; }
+  .phone .feed { min-height: 0; overflow-y: auto; justify-content: safe flex-end; }
+  .phone .feed > * { flex: none; }
+  .phone .entry p { line-height: 1.6; }
+  .phone .circle { width: 44px; height: 44px; }
+  .phone .entry { grid-template-columns: 1fr auto; margin: 0 14px 6px; padding: 11px 14px; gap: 10px; border: 1px solid #ddd; border-radius: 4px; }
+  .phone .entry small { display: block; margin-top: 6px; }
+  .dock { margin: 0 16px 14px; padding: 5px; background: #222; color: white; border-radius: 99px; gap: 0; }
+  .dock b { flex: 1; text-align: center; border-radius: 99px; line-height: 44px; font-size: 14px; }
+  .veil { position: absolute; inset: 0; background: #0005; backdrop-filter: blur(3px); }
+  .sheet { position: absolute; inset: auto 0 0; border-top: 3px solid #f2e200; background: #fff; padding: 20px; }
+  .sheet .row { min-height: 48px; }
+  .keyboard { padding: 14px 6px 24px; background: #d0d3d8; text-align: center; }
+  .keyboard span { display: inline-block; padding: 9px; background: white; border-radius: 5px; margin: 3px; min-width: 31px; box-shadow: 0 1px #888; }
+</style>
+<nav></nav>
+<div id="wrap"><main></main></div>
+<footer></footer>
+<details>
+  <summary>查看未展开的操作与验收要求</summary>
+  <ul>
+    <li>桌面端保留侧栏折叠、剪切板名称复制和置顶样式。更多菜单保留删除与确认，重复检查可取消高亮。敏感剪切板在信息旁显示眼睛开关，切板后重新模糊。</li>
+    <li>操作组使用预留行或浮层，悬停时其他条目不得跳动。长文本保留下移和复位，鼠标选区仍可复制、打开网址和运行匹配插件。键盘可聚焦全部操作。</li>
+    <li>列表保持正序、贴底和新条目提示。保留添加后跟随偏好、展开输入、Esc 清空、加载失败重试、空列表新建入口和断线提示。</li>
+    <li>编辑、转移、删除确认、插件预览、应用与撤销沿用现有流程。切板或关闭详情前提示处理未保存的编辑。插件的两种启用规则、覆盖确认和执行权限不变。</li>
+    <li>手机端保留搜索、新建和切板抽屉，信息和管理操作使用底部面板。输入时底部导航让位于键盘，常用操作触控区至少 44px。窄窗桌面仍使用鼠标与键盘交互。</li>
+    <li>保留密钥入口、退出账户、设备命名、深浅主题、减少动态效果、同步状态和关于页。所有页面仅为静态草稿，切换上方编号查看，未接入服务或剪贴板。</li>
+  </ul>
+</details>
+<script>
+  const paths = {
+    copy:'M9 9H21V21H9ZM15 6V3H3V15H6',
+    board:'M2 6H9L12 9H22V20H2ZM5 3H11L14 6H20',
+    search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L22 22',
+    info:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V8',
+    menu:'M3 6H21M3 12H21M3 18H21',
+    add:'M5 12H19M12 5V19',
+    close:'M5 5L19 19M19 5L5 19',
+    edit:'M4 16L16 4L20 8L8 20H4ZM13 7L17 11',
+    delete:'M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17',
+    plugin:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z',
+    move:'M3 12H20M14 6L20 12L14 18',
+    up:'M5 15L12 8L19 15',
+    hide:'M3 3L21 21M3 10L1 12Q8 21 16 18M8 6Q16 3 23 12L20 15',
+    rail:'M2 4H22V20H2ZM9 4V20',
+    pin:'M8 3H16V9L20 14H4L8 9ZM12 14V22',
+    drag:'M8 6H9M15 6H16M8 12H9M15 12H16M8 18H9M15 18H16',
+  };
+  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+  const tabs = ['剪切板','插件管理','设置'];
+  const topbar = i => `<header><div class="brand row"><i class="mark"></i>ClipNote</div>
+    <div class="tabs">${tabs.map((t,j)=>`<a class="${i===j?'current':''}" href="#${[1,3,4][j]}">${t}</a>`).join('')}</div>
+    <small class="end"><i class="dot"></i>同步在线　 │　 工作电脑</small></header>`;
+  const boards = ['项目摘录','常用链接','临时中转','读书笔记','私人备忘'];
+  const boardList = `<div class="field" style="margin:18px 0">${icon('search')} 搜索剪切板</div>
+    ${boards.map((b,j)=>`<div class="board ${j===0?'sel':''}">${icon(j===4?'hide':j===0?'pin':'board')}<div>${b}<small style="display:block;font-weight:400">${['今天 14:32','今天 12:15','昨天 21:06','12/29 15:12','12/27 14:55'][j]}</small></div><small class="end">${[5,16,2,8,4][j]}</small></div>`).join('')}`;
+  const entries = [
+    ['09:24','工作电脑','https://example.org/design/review'],
+    ['10:05','手机','周四上午 10 点在二楼会议室评审，记得带上平板和转接线。'],
+    ['11:17','工作电脑','修改清单<br>1. 对齐导出文件的命名规则<br>2. 补充离线时的提示文案'],
+    ['14:08','平板','先测两种场景。窄窗口看长文本，手机上连续复制多条。'],
+    ['14:32','工作电脑','会议资料已更新，请按最新版本核对。'],
+  ];
+  const actions = [['plugin','插件'],['edit','编辑'],['move','转移'],['delete','删除']];
+  const tools = actions.map(([k,v])=>`<span class="${k==='delete'?'danger':''}">${icon(k)} ${v}</span>`).join('');
+  const feed = mobile => entries.map(([time,device,content],i)=>mobile
+    ? `<div class="entry"><div><p>${content}</p><small>${time}　·　${device}</small></div><span class="circle">${icon('copy')}</span></div>`
+    : `<div class="entry ${i===3?'focus':''}"><div class="stamp">${time}<small>${device}</small></div>
+      <div><p>${content}</p>${i===3?`<div class="tools">${tools}</div>`:''}</div><span class="circle">${icon('copy')}</span></div>`).join('');
+  const head = (en,cn) => `<div><div class="eyebrow">// ${en}</div><h1>${cn}</h1></div>`;
+  const workspace = detail => topbar(0)+`<div class="body">
+    ${detail?'':`<aside class="col"><div class="row"><h2>剪切板</h2><small>05</small><span class="end">${icon('rail')}</span></div>
+      ${boardList}<div class="push btn black">${icon('add')}新建剪切板</div></aside>`}
+    <section class="space col">
+      <div class="row line">${detail?`<a class="btn" href="#1">${icon('rail')} 切换剪切板</a>`:''}
+        <h1>项目摘录</h1>${icon('copy')}<small>5 条</small>
+        <div class="end row"><span class="btn">${icon('pin')} 已置顶</span><span class="btn">检查重复</span><a href="#2" class="btn ${detail?'black':''}">${icon('info')} 信息</a><span class="circle">•••</span></div></div>
+      <div class="feed col"><div class="row" style="padding:12px 0"><small>今天　12 月 31 日</small><div style="flex:1;border-top:1px solid #ccc"></div></div>${feed(false)}</div>
+      <div class="composer"><div class="row muted">输入或粘贴文本 <span class="end">${icon('up')}</span></div>
+        <div class="row" style="margin-top:14px"><small>Enter 添加　 ·　 Shift + Enter 换行</small><div class="btn yellow end">${icon('add')}添加</div></div></div>
+    </section>
+    ${detail?`<section class="inspector col">
+      <div class="row line"><div>${head('BOARD INFO','剪切板信息')}</div><a class="circle end" href="#1">${icon('close')}</a></div>
+      <div>剪切板名称<div class="field" style="margin-top:8px">项目摘录</div></div>
+      <div><div class="row">模糊显示内容 <div class="toggle"></div></div><small>开启后，列表中的正文默认模糊显示</small></div>
+      <div class="line">创建时间<p>2026/12/18　09:24</p></div>
+      <div>剪切板 UUID<div class="row field" style="margin:8px 0;overflow-wrap:anywhere;font:13px/1.6 monospace">17f6d730-e60b-4f84-bbab-42f575018b20 ${icon('copy')}</div><small>供外部 API 调用，修改后需同步更新调用方</small></div>
+      <div class="push row" style="justify-content:flex-end;gap:28px;padding:5px"><a href="#1">取消</a><span class="chip yellow">保存更改</span></div>
+    </section>`:''}</div>`;
+  const plugin = () => topbar(1)+`<div class="body"><section class="space">
+    <div class="row line">${head('PLUGINS','插件管理')}<div class="btn yellow end">${icon('add')} 导入 .CVT 插件</div></div>
+    ${['文本处理','文本选择工具栏'].map((name,i)=>`<div style="margin-top:35px" class="row"><h2>${name}</h2><small>${i?'选区匹配时显示，可同时启用多个':'作用于整条文本，一次启用一个'}</small></div>
+      <div class="panel"><div class="stripe row"><span style="width:204px">插件名称</span>版本</div>
+      ${(i?['复制选中','豆瓣搜索']:['合并多行','去除首尾空白']).map((label,j)=>`<div class="row setting" style="${!i&&!j?'box-shadow:inset 4px 0 #f2e200;background:#fffef2':''}">
+        <div style="width:204px"><h3>${label}</h3><small>${i?'选区工具栏':'条目操作'}</small></div>
+        <small>v1.${i}.0</small><small class="end">${j?'已停用':'已启用'}</small><div class="toggle ${j?'':'on'}" style="margin:0"></div>${icon('move')}</div>`).join('')}</div>`).join('')}
+    </section><section class="inspector col" style="width:424px">
+      <div class="eyebrow">// PLUGIN DETAILS</div><div class="row"><h1>合并多行</h1>${icon('copy')}<small class="end">v1.0.0</small></div>
+      <div class="line">将连续换行替换为一个空格，方便粘贴到单行输入框中。<p style="margin-top:12px"><small>示例作者　 ·　 GitHub ↗</small></p></div>
+      <div class="row">启用插件 <div class="toggle on"></div></div>
+      <div><small>插件代码</small><pre class="field" style="font:14px/1.9 monospace">function process(input) {
+  return input.replace(/\\n+/g, ' ');
+}</pre></div>
+      <small>插件在 Worker 内运行，可访问网络。请确认来源和代码后再启用。</small>
+      <div class="push row" style="color:#ff9999">${icon('delete')}删除插件</div>
+    </section></div>`;
+  const settings = () => topbar(2)+`<div class="body">
+    <aside class="col"><h2 style="margin:0 12px 24px">设置</h2>
+      ${['外观','条目操作','列表','连接','账户','关于'].map((v,i)=>`<div class="board ${i===1?'sel':''}"><small>0${i+1}</small>　${v}</div>`).join('')}
+      <small class="push">ClipNote　v1.5.2</small></aside>
+    <section class="space"><div class="line">${head('ITEM ACTIONS','条目操作')}</div>
+      <div class="row" style="align-items:flex-start;gap:28px;margin-top:16px">
+        <div style="flex:1"><div class="panel"><div class="stripe">拖动左侧手柄排序，用开关控制显示</div>
+        ${[...actions,['copy','复制']].map(([k,v])=>`<div class="row setting" style="height:76px;color:#555">${icon('drag')}　${icon(k)}<h3 style="color:#111">${v}</h3><div class="toggle on"></div></div>`).join('')}</div></div>
+        <div style="width:356px"><div class="panel"><div class="stripe">桌面预览</div>
+          <div class="setting"><div class="row">会议资料已更新。<span class="circle end">${icon('copy')}</span></div>
+            <small>14:32　·　工作电脑</small><div class="tools" style="gap:14px">${tools}</div></div></div>
+          <p style="margin-top:16px"><small>更改自动保存到本机。桌面悬停或键盘聚焦时显示操作，手机长按打开操作面板。</small></p></div>
+      </div></section></div>`;
+  const phone = state => `<section class="phone col">
+    <header>${icon('menu')}<h3>项目摘录</h3><span class="end"><i class="dot"></i></span>${icon('info')}　•••</header>
+    <div class="feed col"><small style="margin:12px 18px">今天　·　5 条</small>${feed(true).split('<div class="entry">').slice(state===1?4:1).map(x=>'<div class="entry">'+x).join('')}</div>
+    <div class="row" style="padding:12px 14px;gap:8px"><div class="field" style="flex:1;height:48px">${state===1?'收到，我来跟进。│':'输入或粘贴文本'}</div><div class="yellow btn" style="height:48px;width:76px">添加</div></div>
+    ${state===1?`<div class="keyboard"><div style="padding:8px">收到　 我来　 跟进　　　⌄</div>${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=>'<div>'+[...row].map(c=>'<span>'+c+'</span>').join('')+'</div>').join('')}<span>123</span><span style="width:190px">空格</span><span>换行</span></div>`:
+      '<div class="dock"><b class="yellow">剪切板</b><b>插件</b><b>设置</b></div>'}
+    ${state===2?`<div class="veil"></div><div class="sheet"><h3 class="line">条目操作</h3>
+      ${[['copy','复制'],...actions].map(([k,v])=>`<div class="row ${k==='delete'?'danger':''}">${icon(k)}${v}</div>`).join('')}
+      <div class="btn" style="height:46px">取消</div></div>`:''}</section>`;
+  const views = [
+    ['工作区',()=>workspace(false),'左侧按名称检索和切板。条目由旧到新贴底排列。图中第四条处于悬停状态，其他条目也可直接复制。'],
+    ['剪切板信息',()=>workspace(true),'信息栏按需打开，保留切板入口。关闭时恢复原侧栏、滚动位置和输入草稿。窄窗改用覆盖式面板。'],
+    ['插件管理',plugin,'列表内直接启停，右侧查看来源、代码和匹配规则。导入同名 ID 时仍需确认覆盖，删除仍需二次确认。'],
+    ['设置',settings,'左侧切换分区，当前分区只展示相关设置。复制默认独立显示，拖动复制到非末位时按自定义顺序并入操作组。'],
+    ['手机',()=>'<div class="row" style="height:100%;justify-content:center;gap:28px;background:#ddd">'+[0,1,2].map(phone).join('')+'</div>','从左至右为日常浏览、键盘输入和长按操作。左上角打开剪切板抽屉。键盘弹出时隐藏底部导航，保留添加。'],
+  ];
+  const main = document.querySelector('main');
+  function resize() {
+    const scale = Math.min(1,(innerWidth-16)/1280);
+    main.style.transform = 'scale('+scale+')';
+    document.querySelector('#wrap').style.cssText = 'width:'+1280*scale+'px;height:'+800*scale+'px';
+  }
+  function show() {
+    const n = Number(location.hash.slice(1))-1;
+    const [title,render,note] = views[n] || views[0];
+    document.querySelector('nav').innerHTML = '<strong>剪记　/　布局草稿</strong>'+views.map(([v],i)=>`<a class="${v===title?'current':''}" href="#${i+1}">0${i+1}　${v}</a>`).join('');
+    main.innerHTML = render();
+    document.querySelector('footer').textContent = note+'　仅供预览，使用示例数据。';
+    resize();
+  }
+  window.onhashchange = show;
+  window.onresize = resize;
+  show();
+</script>
+</html>
