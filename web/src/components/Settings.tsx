@@ -547,15 +547,6 @@ function Settings({
                 <span className="about-version">v{APP_VERSION}</span>
               </div>
               <div className="settings-row">
-                <span className="settings-row-label">组织</span>
-                <img
-                  src={`/casnex-lockup-blockUpper-${theme === 'dark' ? 'white' : 'black'}.svg`}
-                  alt="CASNEX"
-                  width="126"
-                  height="28"
-                />
-              </div>
-              <div className="settings-row">
                 <div className="settings-row-text">
                   <span className="settings-row-label">项目地址</span>
                   <span className="settings-row-desc">在 GitHub 上查看源码与更新</span>
@@ -573,6 +564,15 @@ function Settings({
                 </a>
               </div>
             </div>
+            <footer className="about-signature">
+              <img
+                src={`/casnex-mark-${theme === 'dark' ? 'white' : 'black'}.svg`}
+                alt=""
+                width="24"
+                height="24"
+              />
+              <span>Created by <strong>CASNEX</strong> with 💗</span>
+            </footer>
           </section>
         </div>
       </div>

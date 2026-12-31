@@ -383,6 +383,20 @@
   background-color: var(--accent-hover);
 }
 
+.about-signature {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 36px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.about-signature strong {
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+
 .about-version {
   flex-shrink: 0;
   padding: 4px 12px;
