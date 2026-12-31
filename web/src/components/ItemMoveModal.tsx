@@ -1,3 +1,4 @@
+import ModalHeading from './ModalHeading';
 import { useEffect, useState } from 'react';
 import type { Clipboard, ClipboardItem } from '../types';
 import { useDismissAnimation } from '../useDismissAnimation';
@@ -59,12 +60,13 @@ function ItemMoveModal({ item, clipboards, onCancel, onMove }: ItemMoveModalProp
       onMouseDown={(e) => e.target === e.currentTarget && !moving && dismiss(onCancel)}
     >
       <div className="modal-card" role="dialog" aria-modal="true">
-        <h3 className="modal-title">转移到…</h3>
+        <ModalHeading label="MOVE ITEM" title="转移到其他剪切板" onClose={() => dismiss(onCancel)} busy={moving} />
         <p className="move-preview">{preview}</p>
         <div className="move-target-list">
           {targets.length === 0 && <p className="move-empty">暂无其他剪切板，请先创建</p>}
           {targets.map((c) => (
-            <div
+            <button
+              aria-pressed={selectedId === c.id}
               key={c.id}
               className={`clipboard-card ${selectedId === c.id ? 'active' : ''}`}
               onClick={() => {
@@ -72,9 +74,9 @@ function ItemMoveModal({ item, clipboards, onCancel, onMove }: ItemMoveModalProp
                 setError('');
               }}
             >
-              <div className="clipboard-info">
-                <span className="clipboard-name">{c.name}</span>
-                <div className="clipboard-meta">
+              <span className="clipboard-info">
+                <span className="clipboard-name">{c.name}{c.nsfw && ' · NSFW'}</span>
+                <span className="clipboard-meta">
                   <span className="clipboard-time">
                     {c.latest_item_at
                       ? new Date(c.latest_item_at).toLocaleString('zh-CN', {
@@ -86,9 +88,9 @@ function ItemMoveModal({ item, clipboards, onCancel, onMove }: ItemMoveModalProp
                       : '暂无内容'}
                   </span>
                   <span className="clipboard-preview">{c.item_count ?? 0} 条</span>
-                </div>
-              </div>
-            </div>
+                </span>
+              </span>
+            </button>
           ))}
         </div>
         {error && <div className="modal-error">{error}</div>}
@@ -97,7 +99,7 @@ function ItemMoveModal({ item, clipboards, onCancel, onMove }: ItemMoveModalProp
             取消
           </button>
           <button className="modal-confirm" onClick={submit} disabled={moving || selectedId === null}>
-            转移
+            确认转移
           </button>
         </div>
       </div>

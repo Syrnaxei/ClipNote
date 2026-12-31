@@ -1,3 +1,4 @@
+import ModalHeading from './ModalHeading';
 import { useEffect, useState } from 'react';
 import { useDismissAnimation } from '../useDismissAnimation';
 
@@ -56,7 +57,7 @@ function ClipboardCreateModal({ clipboards, onCancel, onCreate }: ClipboardCreat
       onMouseDown={(e) => e.target === e.currentTarget && dismiss()}
     >
       <div className="modal-card" role="dialog" aria-modal="true">
-        <h3 className="modal-title">新建剪切板</h3>
+        <ModalHeading label="NEW BOARD" title="新建剪切板" onClose={dismiss} busy={submitting} />
         <div className="modal-field">
           <label className="modal-label" htmlFor="clipboard-create-name">剪切板名称</label>
           <input
@@ -75,7 +76,7 @@ function ClipboardCreateModal({ clipboards, onCancel, onCreate }: ClipboardCreat
         </div>
         <div className="nsfw-field">
           <div className="nsfw-field-text">
-            <span className="modal-label">NSFW</span>
+            <span className="modal-label">模糊显示内容　NSFW</span>
             <span className="nsfw-field-desc">开启后条目内容在列表中默认模糊显示</span>
           </div>
           <button
@@ -94,7 +95,7 @@ function ClipboardCreateModal({ clipboards, onCancel, onCreate }: ClipboardCreat
             取消
           </button>
           <button className="modal-confirm" onClick={submit} disabled={submitting}>
-            创建
+            创建剪切板
           </button>
         </div>
       </div>

@@ -241,7 +241,7 @@ a:focus-visible,
   font-size: clamp(21px, 2.1vw, 29px);
 }
 
-.gate-caption::before, .gate-access .eyebrow::before, .board-index::before {
+.modal-heading .eyebrow::before, .gate-caption::before, .gate-access .eyebrow::before, .board-index::before {
   content: '';
   display: inline-block;
   width: 26px;

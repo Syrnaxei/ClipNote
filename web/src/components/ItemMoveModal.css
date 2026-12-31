@@ -4,7 +4,9 @@
   color: var(--text-3);
   line-height: 1.5;
   word-break: break-word;
-  background-color: var(--surface-2);
+  white-space: pre-wrap;
+  border-left: 3px solid var(--text);
+  background-color: var(--bg);
   border-radius: var(--radius-card);
   padding: 8px 12px;
 }
@@ -12,7 +14,8 @@
 .move-target-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  --row: 54px;
+  gap: 6px;
   max-height: 300px;
   overflow-y: auto;
   padding-right: 4px;
@@ -31,7 +34,31 @@
   border-radius: 3px;
 }
 
-.move-target-list .clipboard-card:not(.active) {
+.move-target-list .clipboard-card {
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.move-target-list .clipboard-card.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.move-target-list .clipboard-card::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+}
+
+.move-target-list .clipboard-card.active::before {
+  border: 4px solid currentColor;
+  width: 8px;
+  height: 8px;
+}
+
+.move-target-list .clipboard-card:not(.active):hover {
   background-color: var(--bg);
 }
 

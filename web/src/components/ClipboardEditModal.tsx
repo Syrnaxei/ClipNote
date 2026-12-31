@@ -1,3 +1,4 @@
+import ModalHeading from './ModalHeading';
 import { useEffect, useState } from 'react';
 import type { Clipboard } from '../types';
 import { copyText } from '../clipboard';
@@ -100,7 +101,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
       onMouseDown={(e) => e.target === e.currentTarget && dismiss()}
     >
       <div className="modal-card" role="dialog" aria-modal="true">
-        <h3 className="modal-title">{clipboard.name}</h3>
+        <ModalHeading label="BOARD INFO" title={editing ? '编辑剪切板' : '剪切板信息'} onClose={dismiss} busy={saving} />
         {editing ? (
           <>
             <div className="modal-field">
@@ -139,7 +140,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
             </div>
             <div className="nsfw-field">
               <div className="nsfw-field-text">
-                <span className="modal-label">NSFW</span>
+                <span className="modal-label">模糊显示内容　NSFW</span>
                 <span className="nsfw-field-desc">开启后条目内容在列表中默认模糊显示</span>
               </div>
               <button
@@ -158,7 +159,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
                 取消
               </button>
               <button className="modal-confirm" onClick={submit} disabled={saving}>
-                确认
+                保存更改
               </button>
             </div>
           </>
@@ -173,7 +174,7 @@ function ClipboardEditModal({ clipboard, onCancel, onSave }: ClipboardEditModalP
               <div className="modal-value">{createdAt}</div>
             </div>
             <div className="modal-field">
-              <span className="modal-label">NSFW</span>
+              <span className="modal-label">模糊显示内容　NSFW</span>
               <div className="modal-value">{clipboard.nsfw ? '开启（条目默认模糊显示）' : '关闭'}</div>
             </div>
             <div className="modal-field">

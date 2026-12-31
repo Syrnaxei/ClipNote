@@ -1,3 +1,4 @@
+import ModalHeading from './ModalHeading';
 import { useEffect, useState } from 'react';
 import './PluginConfirmModal.css';
 import { runPlugin } from '../plugins/sandbox';
@@ -46,10 +47,8 @@ function PluginConfirmModal({ plugin, content, onConfirm, onCancel }: PluginConf
         if (e.target === e.currentTarget && !closing) dismiss(onCancel);
       }}
     >
-      <div className="modal-card plugin-confirm-card">
-        <h3 className="modal-title">
-          应用插件「{plugin.name}」
-        </h3>
+      <div className="modal-card plugin-confirm-card" role="dialog" aria-modal="true">
+        <ModalHeading label="TEXT TRANSFORM" title={plugin.name} onClose={() => dismiss(onCancel)} />
 
         {status === 'running' && <div className="plugin-confirm-running">正在执行插件...</div>}
         {status === 'error' && <div className="plugin-confirm-error">{error}</div>}
@@ -64,17 +63,12 @@ function PluginConfirmModal({ plugin, content, onConfirm, onCancel }: PluginConf
                 <div className="plugin-confirm-col-label">原文</div>
                 <pre className="plugin-confirm-text">{content}</pre>
               </div>
-              <div className="plugin-confirm-arrow">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </div>
               <div className="plugin-confirm-col">
                 <div className="plugin-confirm-col-label">处理结果</div>
                 <pre className="plugin-confirm-text highlight">{result}</pre>
               </div>
             </div>
+            <p className="modal-hint">应用后会覆盖原文，可在提示中撤销。</p>
           </>
         )}
 

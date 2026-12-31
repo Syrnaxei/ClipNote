@@ -29,7 +29,7 @@
 }
 
 .modal-card {
-  width: 448px;
+  width: 552px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   max-width: calc(100vw - 48px);
@@ -37,13 +37,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--whisper);
-  padding: 28px;
+  --inset: 28px;
+  padding: var(--inset);
   animation: card-in var(--dur-base) cubic-bezier(.16, 1, .3, 1);
 }
 
 html.mobile .modal-card {
   max-width: calc(100vw - 24px);
-  padding: 20px;
+  --inset: 20px;
 }
 
 .modal-overlay.is-closing .modal-card {
@@ -207,7 +208,7 @@ html.mobile .modal-card {
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 12px;
   margin-top: 24px;
   flex-wrap: wrap;
 }
@@ -216,7 +217,7 @@ html.mobile .modal-card {
 .modal-confirm {
   padding: 9px 20px;
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -236,8 +237,7 @@ html.mobile .modal-card {
 .modal-confirm {
   min-width: min(148px, 40vw);
   font-weight: 700;
-  outline: 1px solid var(--border-strong);
-  outline-offset: 3px;
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
   background-color: var(--accent);
   border: none;
   color: var(--on-accent);
@@ -252,3 +252,49 @@ html.mobile .modal-card {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 24px;
+  padding: 22px var(--inset);
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(#242b3914 .8px, transparent .9px) 0 0 / 6px 6px,
+    linear-gradient(135deg, var(--paper-top), var(--paper-base)), url('../terrain.svg') center / cover;
+}
+
+.modal-heading .modal-title {
+  margin: 6px 0 0;
+  padding: 0;
+  border: none;
+  font-size: 24px;
+}
+
+.modal-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.modal-close:hover { border-color: var(--text); }
+
+html.mobile .modal-overlay { align-items: flex-end; }
+html.mobile .modal-card {
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+  border-top: 3px solid var(--accent);
+}
+
+html.mobile .modal-heading { padding-block: 14px; }
+html.mobile .modal-close { width: 44px; height: 44px; }
+html.mobile .modal-confirm { flex: 1; }
+html.mobile .modal-input { font-size: 16px; }
