@@ -117,6 +117,79 @@
   .simple .panorama h1 { font-size: 30px; }
   .simple .phone > .paper:first-child { height: 127px !important; padding: 12px 16px; }
   .simple .phone > .paper:first-child > .row:last-child { margin-top: 14px !important; }
+  /* A 的交互样稿，其他方案保持静态。 */
+  .motion { --stop: cubic-bezier(.22,1,.36,1); --snap: cubic-bezier(.35,0,.25,1); }
+  .motion button, .motion input, .motion textarea { font: inherit; color: inherit; }
+  .motion button { cursor: pointer; }
+  .motion button:focus-visible { outline: 2px solid #806400; outline-offset: -3px; }
+  .motion .rail { width: 382px; padding: 30px 38px 28px 34px; }
+  .motion .desk { padding: 30px 48px 28px; min-width: 0; }
+  .motion .heading { margin: 25px 0 0; }
+  .motion .display { height: 238px; }
+  .motion .display strong { font-size: 112px; letter-spacing: -.06em; }
+  .motion .machine { top: 8px; width: 280px; }
+  .motion .desk, .motion .rail { gap: 0; }
+  .motion .search { margin: 12px 0; border: 1px solid #b6bdc3; background: #ffffffbc; }
+  .motion .search:focus-within, .motion .compose:focus-within { border-color: #151719; box-shadow: inset 3px 0 var(--yellow); }
+  .motion input,.motion textarea { border: none; outline: none; background: transparent; flex: 1; min-width: 0; color: #17191c; }
+  .motion textarea { resize: none; height: 48px; font-family: 'PingFang SC',sans-serif; line-height: 24px; }
+  .motion .compose { margin-top: 14px; padding: 12px 15px; transition: border-color .18s, box-shadow .18s; }
+  .motion .compose .row + .row { margin-top: 4px; }
+  .motion .compose .action { color: #161918; border: none; clip-path: none; height: 44px; border-radius: 2px; font-weight: 700; gap: 10px; transition: border-radius .2s, transform .14s, background .2s; }
+  .motion .compose .action:disabled { background: #e5e7e7; color: #606668; cursor: default; }
+  .motion .compose .action::before { content: ''; background: currentColor; width: 10px; height: 14px; clip-path: polygon(0 0,30% 0,30% 50%,30% 100%,0 100%); transition: clip-path .2s var(--stop); }
+  .motion .compose .action:enabled:hover { border-radius: 6px; background: #fff000; }
+  .motion .compose .action:enabled:hover::before { clip-path: polygon(0 0,0 0,100% 50%,0 100%,0 100%); }
+  .motion button:enabled:active { transform: scale(.975); }
+  .motion .boards { position: relative; isolation: isolate; }
+  .motion .glide { position: absolute; inset: 0 0 auto; height: 56px; background: var(--yellow); transition: transform 240ms var(--snap); z-index: -1; }
+  .motion .board { width: 100%; border: 0; border-bottom: 1px solid #20293222; height: 56px; gap: 10px; }
+  .motion .board[aria-pressed=true] { font-weight: 700; }
+  .motion .board[aria-pressed=true] small { color: #343434; }
+  .motion .board[aria-pressed=false]:hover { background: #ffffff95; }
+  .motion .feed { min-height: 0; justify-content: flex-start; overflow-y: auto; overflow-anchor: none; scrollbar-width: thin; }
+  .motion .entry { flex: none; padding: 13px 12px; transition: box-shadow .16s, background-color .16s; }
+  .motion .entry:first-child { margin-top: auto; }
+  .motion .entry:is(:hover,:focus-within) { background: #f0f1ed; box-shadow: inset 3px 0 #f2d900; }
+  .motion .text { min-width: 0; overflow-wrap: anywhere; }
+  .motion .text p { white-space: pre-wrap; }
+  .motion .entry .bar { opacity: 0; transform: translateX(5px); transition: opacity .16s, transform .18s var(--stop); }
+  .motion .entry:is(:hover,:focus-within) .bar { opacity: 1; transform: none; }
+  .motion .copy { gap: 8px; }
+  .motion .copy button { padding: 0; transition: background .16s, border-color .16s; }
+  .motion .copy button:is(:hover,.done) { background: var(--yellow); border-color: transparent; }
+  .motion .done svg { stroke-width: 2.5; stroke-dasharray: 24; animation: ink .22s var(--stop); }
+  .motion .entry.fresh { animation: arrive .32s var(--stop), mark 1s ease-out; }
+  .motion .attention { position: absolute; bottom: 29px; left: 43%; background: #1a1c20; color: white; padding: 9px 20px; border-left: 4px solid var(--yellow); font-size: 14px; }
+  .motion .attention:empty, .motion [hidden] { display: none; }
+  .motion .rail .action { background: #202328; color: white; }
+  .simple.motion .rail .logo { margin-bottom: 36px; }
+  .motion .sync:before { background: #92989b; }
+  .motion .heading h1 { font-size: 32px; }
+  .motion .heading .sq { padding: 0; }
+  .motion .heading .sq:hover { background: var(--yellow); }
+  .motion .obscured p { filter: blur(9px); user-select: none; }
+  .motion .quiet { font-size: 12px; padding: 6px 10px; border: 1px solid #adb2b5; letter-spacing: 0; font-weight: 500; }
+  .motion .quiet[aria-pressed=true] { background: #24282c; color: white; }
+  .motion .feed.reveal { animation: arrive .19s var(--stop); }
+  .motion .heading h1.reveal { animation: arrive .16s var(--stop); }
+  .motion .wave { transform-origin: 95px 70px; }
+  .motion .spindle { transform-origin: 257px -73px; }
+  .motion .working .spindle { animation: rotate .52s var(--stop); }
+  .motion .working .belt { animation: feed .52s var(--stop); }
+  .motion .working .wave { animation: readout .45s var(--stop); }
+  .motion .working .light { animation: light .48s var(--stop); }
+  @keyframes ink { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+  @keyframes arrive { from { opacity: .2; transform: translateY(8px); } }
+  @keyframes mark { from { background-color: #fff5a0; } }
+  @keyframes rotate { to { transform: rotate(-180deg); } }
+  @keyframes feed { to { transform: translateY(-80px); } }
+  @keyframes readout { 35% { transform: scaleY(1.65); stroke: white; } }
+  @keyframes light { 35% { fill: #ffffac; filter: drop-shadow(0 0 4px #fff500); } }
+  .motion.reduced *, .motion.reduced *::before { transition: none !important; animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .motion *, .motion *::before { transition: none !important; animation: none !important; }
+  }
 </style>
 <nav></nav><div id="wrap"><main></main></div><footer></footer>
 <details>
@@ -124,10 +197,11 @@
   <p>三案均保留剪切板名称搜索、新建、置顶、复制名称、信息编辑、UUID、查重和删除确认。敏感板显示眼睛开关，切换后恢复模糊。侧栏或全部列表提供最近更新时间和数量。</p>
   <p>条目按时间正序，滚动独立于输入区。默认可直接复制。悬停或键盘聚焦提供插件、编辑、转移和删除，尊重原操作顺序和隐藏偏好。长文本可下移复位，选区保留复制、网址跳转与匹配插件。保留插件预览和撤销。</p>
   <p>新消息提示、跟随设置、输入区展开、回车添加、换行与清空快捷键不变。保留空态、重试、密钥入口、退出、同步状态、设备名、深浅主题和减少动态效果选项。</p>
-  <p>手机仍按设备特征判断。抽屉负责搜索和建板，长按打开操作面板，键盘出现时收起装饰与底栏。窄桌面按可用空间将右侧输入收到底部。全部为示意图，上方可切换视图和插图显示方式。</p>
+  <p>手机仍按设备特征判断。抽屉负责搜索和建板，长按打开操作面板，键盘出现时收起装饰与底栏。窄桌面按可用空间将右侧输入收到底部。A 至 D 为静态示意图。动效试用仅模拟本地操作，不连接服务。</p>
 </details>
 <script>
   const paths = {
+    check:'M4 12L10 18L21 6',
     copy:'M9 9H21V21H9ZM15 6V3H3V15H6',
     board:'M2 6H9L12 9H22V20H2ZM5 3H11L14 6H20',
     search:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L22 22',
@@ -173,26 +247,30 @@
       <rect x="12" y="52" width="198" height="36" fill="#20272d" rx="4"/>
       <rect x="16" y="55" width="134" height="30" fill="#0e1417" rx="3"/>
       <text x="22" y="77" fill="#ffe600" font-size="18" font-weight="750">CN</text>
-      <path d="M56 71H68l7 -5 10 12 9 -16 11 10h36" stroke="#f9e300" stroke-width="2" fill="none"/>
-      <circle cx="185" cy="70" r="15" fill="#070a0e"/><circle cx="185" cy="68" r="12" fill="#ffdf00"/>
+      <path class="wave" d="M56 71H68l7 -5 10 12 9 -16 11 10h36" stroke="#f9e300" stroke-width="2" fill="none"/>
+      <circle cx="185" cy="70" r="15" fill="#070a0e"/><circle class="light" cx="185" cy="68" r="12" fill="#ffdf00"/>
       <path d="M179 68h12m-6 -6v12" stroke="#171b1f" stroke-width="2.6"/>
       <path d="M229 46L277 6V32L229 72Z" fill="#22282f"/>
       ${Array.from({length:8},(_,i)=>`<path d="M${233+i*5} ${47-i*4.2}v17" stroke="#626c76" stroke-width="2"/>`).join('')}
       <path d="M6 99H213" stroke="#67727b" stroke-width="2"/>
       <path d="M22 25V-40L70 -67H243V-6L208 25Z" fill="#282e36"/>
       <path d="M44 16L82 -45H264L228 12Z" fill="#11171e"/>
-      <path d="M44 10Q48 -8 45 -48Q41 -95 80 -95H249Q271 -92 269 -70Q267 -51 226 -49V10Z" fill="url(#roll)"/>
+      <path id="sheet" d="M44 10Q48 -8 45 -48Q41 -95 80 -95H249Q271 -92 269 -70Q267 -51 226 -49V10Z" fill="url(#roll)"/>
       <ellipse cx="252" cy="-71" rx="23" ry="25" fill="#a8b0b6"/><ellipse cx="254" cy="-72" rx="18" ry="22" fill="#1b2229"/>
       <ellipse cx="257" cy="-73" rx="10" ry="13" fill="#ffdf00"/>
+      <clipPath id="window"><use href="#sheet"/></clipPath>
+      <g clip-path="url(#window)"><g class="belt"><g>
       <path d="M66 -31H211M66 -22H182M66 -13H203" stroke="#a1a9ad" stroke-width="2"/>
       <text x="63" y="-46" fill="#171d22" font-size="20" font-weight="800">CLIP</text>
       <rect x="120" y="-60" width="55" height="14" fill="url(#code)"/>
       <rect x="184" y="-63" width="32" height="20" fill="#ffde00"/><text x="191" y="-48" font-size="15" font-weight="800">01</text>
+      </g></g></g>
+      <path class="spindle" d="M257 -83V-63" stroke="#252b31" stroke-width="3"/>
       <path d="M19 20V-18L28 -26H45V21M224 20V-22L245 -39H262V-8Z" fill="url(#steel)" stroke="#14191d" stroke-width="3"/>
       <rect x="23" y="5" width="217" height="17" fill="#10151a" rx="6"/><rect x="28" y="7" width="205" height="9" rx="4" fill="url(#steel)"/>
       <rect x="31" y="4" width="14" height="18" fill="#ffde00"/><rect x="214" y="4" width="14" height="18" fill="#ffde00"/>
     </g></svg>`;
-  const display = (label, id = 0) => `<div class="display"><strong>${label}</strong>${printer.replaceAll('id="', 'id="p' + id).replaceAll('url(#', 'url(#p' + id)}</div>`;
+  const display = (label, id = 0) => `<div class="display"><strong>${label}</strong>${printer.replace('href="#sheet"', 'href="#p' + id + 'sheet"').replaceAll('id="', 'id="p' + id).replaceAll('url(#', 'url(#p' + id)}</div>`;
   const tool = (k,t='') => `<span class="tool ${t?'':'sq'}">${icon(k)}${t}</span>`;
   const logo = `<div class="row logo"><span class="mark">${icon('copy')}</span>ClipNote</div>`;
   const utility = `<div class="bar end">${tool('plugin','插件')}<span class="tool">设置</span></div>`;
@@ -239,11 +317,199 @@
       ${i===1?`<div class="paper col" style="position:absolute;inset:0 44px 0 0;padding:20px;box-shadow:60px 0 #0005"><div class="row"><h2>剪切板</h2><span class="end">${tool('close')}</span></div>${boards}${create}</div>`:''}
       ${i===2?`<div class="sheet"><h2>条目操作</h2>${['复制','插件','编辑','转移','删除'].map((v,j)=>`<div class="row" style="border-bottom:1px solid #ddd;color:${j===4?'#ad3030':'inherit'}">${icon(['copy','plugin','edit','move','delete'][j])}${v}</div>`).join('')}<div class="action" style="margin-top:18px">取消</div></div>`:''}
     </div>`;
+  // 预览只用内存数据，不访问剪贴板、接口或本地存储。
+  function preview() {
+    const find = css => main.querySelector(css);
+    const all = css => [...main.querySelectorAll(css)];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const quiet = document.createElement('button');
+    quiet.className = 'quiet end';
+    quiet.textContent = '减少动效';
+    find('.logo').append(quiet);
+    const calm = () => reduced.matches || main.classList.contains('reduced');
+    const syncQuiet = () => {
+      quiet.disabled = reduced.matches;
+      quiet.setAttribute('aria-pressed', String(calm()));
+    };
+    quiet.onclick = () => {
+      main.classList.toggle('reduced');
+      syncQuiet();
+    };
+    syncQuiet();
+    const rows = [
+      entries.map(([time, device, value]) => [time, device, value.replaceAll('<br>', '\n')]),
+      [['10:45','工作电脑','https://example.org/resources'],['12:15','手机','https://example.org/notes']],
+      [['11:20','手机','会议室在二楼西侧。'],['11:32','平板','带上白板笔和充电线。']],
+      [['18:47','平板','第三章 · 信息结构'],['19:06','工作电脑','将最常用的操作放在内容附近。']],
+      [['08:26','手机','示例备忘内容']],
+    ];
+    const drafts = list.map(() => '');
+    const feed = find('.feed');
+    const input = find('textarea');
+    const add = find('.compose button');
+    const machine = find('.machine');
+    const slider = find('.glide');
+    const boards = all('.board');
+    let selected = 0;
+    let noticeTimer;
+    function notify(message) {
+      clearTimeout(noticeTimer);
+      find('.attention').textContent = message;
+      noticeTimer = setTimeout(() => { find('.attention').textContent = ''; }, 1400);
+    }
+    function replay(el, name) {
+      el.classList.remove(name);
+      if (calm() || document.hidden) return;
+      void el.getBoundingClientRect();
+      el.classList.add(name);
+    }
+
+    // 纸面只显示编号和图形。裁切窗口内的第二组印刷内容补上第一组的位置。
+    const belt = find('.belt');
+    const next = belt.firstElementChild.cloneNode(true);
+    next.setAttribute('transform','translate(0 80)');
+    belt.append(next);
+    const wave = find('.wave');
+
+    function position() {
+      const current = boards[selected];
+      slider.hidden = current.hidden;
+      slider.style.transform = 'translateY(' + current.offsetTop + 'px)';
+    }
+    function count() {
+      rows.forEach((items, i) => {
+        boards[i].querySelector('small').textContent = items.at(-1)[0] + '　·　' + items.length + ' 条';
+      });
+      find('.heading small').textContent = rows[selected].length + ' 条';
+    }
+    function renderItem([time, device, value], i) {
+      const el = document.createElement('div');
+      el.className = 'entry';
+      el.innerHTML = `<b>${String(i+1).padStart(2,'0')}</b><div class="text"><p></p><small></small></div>
+        <div class="copy row"><div class="bar">${['plugin','edit','move','delete'].map(k=>tool(k)).join('')}</div>
+        <button class="tool sq" aria-label="预览复制反馈">${icon('copy')}</button></div>`;
+      el.querySelector('p').textContent = value;
+      el.querySelector('small').textContent = time + '　/　' + device;
+      const button = el.querySelector('button');
+      let reset;
+      button.onclick = () => {
+        clearTimeout(reset);
+        button.classList.add('done');
+        button.innerHTML = icon('check');
+        button.setAttribute('aria-label','已模拟复制');
+        reset = setTimeout(() => {
+          button.classList.remove('done');
+          button.innerHTML = icon('copy');
+          button.setAttribute('aria-label','预览复制反馈');
+        }, 1100);
+      };
+      feed.append(el);
+      return el;
+    }
+    function select(i) {
+      drafts[selected] = input.value;
+      selected = i;
+      boards.forEach((el,j) => el.setAttribute('aria-pressed',String(i === j)));
+      position();
+      find('h1').textContent = list[i];
+      input.value = drafts[i];
+      add.disabled = !input.value.trim();
+      feed.classList.toggle('obscured', i === 4);
+      find('.eye').hidden = i !== 4;
+      find('.eye').setAttribute('aria-pressed','false');
+      find('.pin').hidden = i !== 0;
+      feed.replaceChildren();
+      rows[i].forEach(renderItem);
+      count();
+      feed.scrollTop = feed.scrollHeight;
+      all('.belt text:last-child').forEach(el => { el.textContent = String(i+1).padStart(2,'0'); });
+      replay(find('h1'),'reveal');
+      replay(feed,'reveal');
+    }
+    boards.forEach((el,i) => { el.onclick = () => { if (selected !== i) select(i); }; });
+    find('.eye').onclick = event => {
+      const blurred = feed.classList.toggle('obscured');
+      event.currentTarget.setAttribute('aria-pressed',String(!blurred));
+    };
+    find('.search input').oninput = event => {
+      boards.forEach((el,i) => { el.hidden = !list[i].includes(event.target.value.trim()); });
+      find('.empty').hidden = boards.some(el => !el.hidden);
+      position();
+    };
+    let pulse;
+    input.oninput = event => {
+      add.disabled = !input.value.trim();
+      if (calm() || event.isComposing || document.hidden) return;
+      pulse?.cancel();
+      pulse = wave.animate([{transform:'scaleY(.5)'},{transform:'scaleY(1.5)'},{transform:'none'}],180);
+    };
+    input.onkeydown = event => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        add.click();
+      } else if (event.key === 'Escape') {
+        input.value = '';
+        add.disabled = true;
+      }
+    };
+    add.onclick = () => {
+      const value = input.value.trim();
+      if (!value) return;
+      const before = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+      const item = [new Date().toTimeString().slice(0,5),'工作电脑',value];
+      const index = rows[selected].push(item)-1;
+      const el = renderItem(item,index);
+      input.value = '';
+      add.disabled = true;
+      count();
+      input.focus();
+      feed.scrollTop = feed.scrollHeight;
+      if (!calm() && before < 20 && el.offsetHeight < feed.clientHeight) {
+        for (const other of feed.children) {
+          if (other !== el) other.animate([{transform:'translateY('+el.offsetHeight+'px)'},{transform:'none'}],
+            {duration:230,easing:'cubic-bezier(.35,0,.25,1)'});
+        }
+      }
+      replay(el,'fresh');
+      replay(machine,'working');
+    };
+    find('.sync').textContent = '本地演示　 /　 工作电脑';
+    main.onclick = event => {
+      if (event.target.closest('span.tool, .rail .action')) notify('此入口仅作布局展示');
+    };
+    select(0);
+  }
+
+  const demo = () => `<aside class="rail col paper">${logo}${display('LOG')}
+    <div class="row"><i class="signal"></i><h3>剪切板</h3><small>05</small></div>
+    <label class="row search">${icon('search')}<input type="search" placeholder="搜索剪切板" aria-label="搜索剪切板"></label>
+    <div class="boards"><div class="glide"></div>${list.map((name,i)=>`
+      <button class="board"><b>0${i+1}</b>${name}${i===4?icon('hide'):i?'':icon('pin')}<small class="end"></small></button>`).join('')}
+      <small class="empty" hidden>没有匹配的剪切板</small>
+    </div>${create}</aside>
+    <section class="desk col">
+      <div class="row">${sync}${utility}</div>
+      <div class="row heading"><h1></h1>${icon('copy')}<small></small>
+        <div class="end bar"><span class="tool sq pin">${icon('pin')}</span>${tool('search','检查重复')}
+          <button class="tool sq eye" aria-label="显示内容">${icon('hide')}</button>${tool('info')}<span class="tool sq">•••</span>
+        </div>
+      </div>
+      <div class="feed col"></div>
+      <div class="compose">
+        <div class="row"><textarea placeholder="输入或粘贴文本" aria-label="演示输入"></textarea></div>
+        <div class="row"><small>Enter 添加　 ·　 Shift + Enter 换行</small>
+          <button class="action end" disabled>添加</button>
+        </div>
+      </div>
+      <div class="attention" role="status"></div>
+    </section>`;
   const views = [
     ['A　纸带随记',a,'左侧固定剪切板，右侧独立滚动。常用板多时可收起插图，优先保留列表高度。'],
     ['B　双区终端',b,'左侧查阅，右侧持续输入，底部快速切板。适合一边参考历史一边整理长文本。'],
     ['C　横向索引',c,'常用板横向直达，全部剪切板中可搜索和新建。向上翻阅历史时，页眉收为单行。'],
     ['D　触屏布局',()=>'<div class="row" style="justify-content:space-evenly;background:#d6d8da;width:100%">'+[0,1,2].map(phone).join('')+'</div>','浏览与复制　 /　 切换剪切板　 /　 长按操作。三种桌面布局均可配合此触屏布局。'],
+    ['A　动效试用',demo,'试试切板、搜索、输入、添加和复制反馈。仅为演示，刷新即重置，不写入系统剪贴板。'],
   ];
   const main = document.querySelector('main');
   function resize() {
@@ -264,8 +530,11 @@
     };
     updateLabel();
     document.querySelector('nav').append(toggle);
+    main.onclick = null;
+    main.classList.toggle('motion',render === demo);
     main.innerHTML = render();
-    document.querySelector('footer').textContent = note+'　静态草稿 · 示例数据';
+    if (render === demo) preview();
+    document.querySelector('footer').textContent = note+(render === demo?'':'　静态草稿 · 示例数据');
     resize();
   }
   window.onhashchange = show;
