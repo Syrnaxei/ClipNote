@@ -45,7 +45,6 @@
   .board .end { text-align: right; }
   .desk { flex: 1; padding: 35px 54px 36px; }
   .sync { font-size: 13px; font-weight: 550; }
-  .sync:before { content: ''; display: inline-block; width: 8px; height: 8px; background: #188065; margin-right: 9px; transform: rotate(45deg); }
   .heading { border-bottom: 2px solid; padding-bottom: 16px; margin-top: 42px; }
   .feed { flex: 1; justify-content: flex-end; }
   .entry { min-height: 86px; gap: 18px; padding: 14px 8px; border-top: 1px solid #cdd1d3; }
@@ -67,7 +66,6 @@
   .night .tool { background: #ffffff0b; color: white; border-color: #ffffff40; }
   .night .entry { border-color: #ffffff30; }
   .night .focus { background: #ffffff0c; }
-  .night .sync:before { background: var(--yellow); }
   .history { width: 805px; padding: 39px 64px 32px 42px; }
   .history .heading { border-color: #fff; }
   .history .feed { justify-content: center; }
@@ -164,7 +162,6 @@
   .motion .attention:empty, .motion [hidden] { display: none; }
   .motion .rail .action { background: #202328; color: white; }
   .simple.motion .rail .logo { margin-bottom: 36px; }
-  .motion .sync:before { background: #92989b; }
   .motion .heading h1 { font-size: 32px; }
   .motion .heading .sq { padding: 0; }
   .motion .heading .sq:hover { background: var(--yellow); }
@@ -190,6 +187,13 @@
   @media (prefers-reduced-motion: reduce) {
     .motion *, .motion *::before { transition: none !important; animation: none !important; }
   }
+  .motion .rail > .display {
+    flex: none;
+    pointer-events: none;
+    transform-origin: center top;
+    transition: margin-bottom .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+  }
+  .motion .rail.folded > .display { margin-bottom: -222px; transform: scale(.42); opacity: 0; }
 </style>
 <link rel="stylesheet" href="纸带随记/pages.css">
 <script src="纸带随记/pages.js"></script>
@@ -276,7 +280,7 @@
   const tool = (k,t='') => `<span class="tool ${t?'':'sq'}">${icon(k)}${t}</span>`;
   const logo = `<div class="row logo"><span class="mark">${icon('copy')}</span>ClipNote</div>`;
   const utility = `<div class="bar end">${tool('plugin','插件')}<span class="tool">设置</span></div>`;
-  const sync = '<span class="sync">同步在线　 /　 工作电脑</span>';
+  const sync = '<span class="sync">工作电脑</span>';
   const list = ['项目摘录','常用链接','临时中转','读书笔记','私人备忘'];
   const boards = `<div class="row search">${icon('search')}搜索剪切板</div>` + list.map((name,i)=>`
     <div class="board ${i?'':'active'}"><b>0${i+1}</b>${name}${i===4?icon('hide'):i?'':icon('pin')}
@@ -312,7 +316,7 @@
       <div class="row compose">输入或粘贴文本 <small class="end">Enter 添加　·　Shift + Enter 换行</small>${tool('up')}${add}</div>
     </div></section>`;
   const phone = i => `<div class="phone col"><div class="paper" style="padding:16px;height:158px;position:relative">
-      ${display('01',i)}<div class="row">${tool('menu')}<span class="sync">同步在线</span><span class="end">${tool('info')}</span></div>
+      ${display('01',i)}<div class="row">${tool('menu')}<span class="end">${tool('info')}</span></div>
       <div class="row" style="margin-top:24px"><h1>项目摘录</h1><small>05 条</small>•••</div></div>
       ${feed(true)}<div class="row compose">输入或粘贴文本<span class="end">${add}</span></div>
       <div class="bar" style="padding:0 14px 14px"><span class="tab active">剪切板</span><span class="tab">插件</span><span class="tab">设置</span></div>
@@ -479,7 +483,14 @@
       replay(el,'fresh');
       replay(machine,'working');
     };
-    find('.sync').textContent = '本地演示　 /　 工作电脑';
+    const rail = find('.rail');
+    rail.addEventListener('wheel', event => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const folded = event.deltaY > 0;
+      if (folded === rail.classList.contains('folded')) return;
+      rail.classList.toggle('folded', folded);
+      event.preventDefault();
+    });
     main.onclick = event => {
       if (event.target.closest('span.tool, .rail .action')) notify('此入口仅作布局展示');
     };

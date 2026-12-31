@@ -67,6 +67,13 @@
   .s3 { clip-path:polygon(0 0,80% 0,100% 12px,100% 100%,0 100%); }
   .still *, .still *:before { transition:none !important; animation:none !important; }
   @media(prefers-reduced-motion:reduce) { *,*:before { transition:none !important; animation:none !important; } }
+  aside > .art {
+    flex: none;
+    pointer-events: none;
+    transform-origin: center top;
+    transition: margin-bottom .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+  }
+  aside.folded > .art { margin-bottom: -212px; transform: scale(.42); opacity: 0; }
 </style>
 <aside>
   <div class="brand"><span class="symbol"><svg viewBox="0 0 24 24"><path d="M9 9H21V21H9ZM15 6V3H3V15H6"/></svg></span>ClipNote</div>
@@ -76,10 +83,18 @@
   <footer class="row"><b>ClipNote</b><small class="end">v1.5.2</small></footer>
 </aside>
 <main>
-  <div class="row"><a href="../2026-12-31-终端布局对比.html#home" target="_top" class="box">←　返回剪切板</a><span class="end label">本地演示　/　<span id="machine">工作电脑</span></span></div>
+  <div class="row"><a href="../2026-12-31-终端布局对比.html#home" target="_top" class="box">←　返回剪切板</a><span class="end label"><span id="machine">工作电脑</span></span></div>
   <div id="content"></div>
 </main>
 <script>
+  const rail = document.querySelector('aside');
+  rail.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const folded = event.deltaY > 0;
+    if (folded === rail.classList.contains('folded')) return;
+    rail.classList.toggle('folded', folded);
+    event.preventDefault();
+  });
   const get = sel => document.querySelector(sel);
   const sections = ['外观','条目操作','列表','连接','账户','关于'];
   const titles = ['APPEARANCE','ITEM ACTIONS','LIST','CONNECTION','ACCOUNT','ABOUT'];
