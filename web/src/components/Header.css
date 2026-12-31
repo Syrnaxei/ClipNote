@@ -114,3 +114,8 @@ html.mobile .header-device { display: none; }
   html.mobile .workbench:has(textarea:focus) .header-right { display: none; }
   html.mobile .workbench:has(textarea:focus) { padding-bottom: 0; }
 }
+
+@media (max-width: 420px) {
+  html:not(.mobile) .sync-state { font-size: 0; }
+  html:not(.mobile) .header { gap: 4px; }
+}

@@ -628,9 +628,6 @@ html.mobile .add-item-input {
   .list-footer { flex-wrap: nowrap; padding: 4px 6px 4px 12px; }
   .list-footer .add-item-box { flex-basis: 0; }
   .list-footer .add-item-button { min-width: 68px; }
-}
-
-@container (max-width: 560px) {
   .input-hint {
     display: none;
   }
@@ -676,6 +673,11 @@ html.mobile .add-item-input {
   }
 
   .workspace-index { display: none; }
+
+  html:not(.mobile) .list-footer { flex-wrap: wrap; gap: 0; }
+  html:not(.mobile) .list-footer .add-item-box { flex-basis: 100%; }
+  html:not(.mobile) .add-item-input { padding-right: 30px; }
+  html:not(.mobile) .add-item-button { height: 36px; }
 
   .add-item-button, .header-actions {
     margin-left: auto;

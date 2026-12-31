@@ -35,8 +35,7 @@ function Header({
             </svg>
           </button>
         {!sidebarOpen && <Brand />}
-
-        <span className={`sync-state ${connected ? 'online' : ''}`} role="status">
+        <span className={`sync-state ${connected ? 'online' : ''}`} role="status" title={connected ? '同步在线' : '连接中'}>
           {connected ? '同步在线' : '连接中'}
         </span>
         {deviceName && <span className="header-device">{deviceName}</span>}

@@ -136,10 +136,14 @@ html:not(.mobile) .clipboard-item-content:not(:hover, :focus-within) .copy:has(~
 }
 
 .action-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   background: none;
   border: 1px solid transparent;
   cursor: pointer;
-  padding: 8px;
+  padding: 0;
   border-radius: 50%;
   transition: all 0.15s ease;
   color: var(--text-2);
